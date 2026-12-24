@@ -8,6 +8,7 @@
 #define NOMINMAX
 #include <windows.h>
 #include <shlobj.h>
+#include <shobjidl.h>
 
 #include "portable.hpp"
 #include "installer.hpp"
@@ -251,6 +252,64 @@ void AddTrackedEntry(std::vector<std::wstring> &entries, const std::wstring &pat
         entries.push_back(path);
 }
 
+bool IsWindowProgram(const std::wstring &path)
+{
+    HANDLE file = CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (file == INVALID_HANDLE_VALUE)
+        return false;
+    IMAGE_DOS_HEADER dos{};
+    IMAGE_NT_HEADERS32 headers{};
+    DWORD read = 0;
+    const bool window = ReadFile(file, &dos, sizeof(dos), &read, nullptr) && read == sizeof(dos) &&
+                        dos.e_magic == IMAGE_DOS_SIGNATURE && dos.e_lfanew > 0 &&
+                        SetFilePointer(file, dos.e_lfanew, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER &&
+                        ReadFile(file, &headers, sizeof(headers), &read, nullptr) && read == sizeof(headers) &&
+                        headers.Signature == IMAGE_NT_SIGNATURE &&
+                        headers.OptionalHeader.Subsystem == IMAGE_SUBSYSTEM_WINDOWS_GUI;
+    CloseHandle(file);
+    return window;
+}
+
+std::wstring ShortcutName(std::wstring name)
+{
+    for (wchar_t &character : name)
+    {
+        if (character < 0x20 || std::wcschr(L"\\/:*?\"<>|", character))
+            character = L'_';
+    }
+    return name;
+}
+
+bool PointsTo(const std::wstring &shortcut, const std::wstring &target)
+{
+    IShellLinkW *link = nullptr;
+    IPersistFile *file = nullptr;
+    wchar_t path[MAX_PATH]{};
+    bool same = false;
+    if (SUCCEEDED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, reinterpret_cast<void **>(&link))) &&
+        SUCCEEDED(link->QueryInterface(IID_IPersistFile, reinterpret_cast<void **>(&file))) &&
+        SUCCEEDED(file->Load(shortcut.c_str(), STGM_READ)) &&
+        SUCCEEDED(link->GetPath(path, MAX_PATH, nullptr, SLGP_RAWPATH)))
+        same = _wcsicmp(path, target.c_str()) == 0;
+    if (file) file->Release();
+    if (link) link->Release();
+    return same;
+}
+
+HRESULT SaveShortcut(const std::wstring &shortcut, const std::wstring &target)
+{
+    IShellLinkW *link = nullptr;
+    IPersistFile *file = nullptr;
+    HRESULT result = CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_IShellLinkW, reinterpret_cast<void **>(&link));
+    if (SUCCEEDED(result)) result = link->SetPath(target.c_str());
+    if (SUCCEEDED(result)) result = link->SetWorkingDirectory(ParentPath(target).c_str());
+    if (SUCCEEDED(result)) result = link->QueryInterface(IID_IPersistFile, reinterpret_cast<void **>(&file));
+    if (SUCCEEDED(result)) result = file->Save(shortcut.c_str(), TRUE);
+    if (file) file->Release();
+    if (link) link->Release();
+    return result;
+}
+
 } // namespace
 
 std::string PortableProductCode(const std::string &packageId)
@@ -374,6 +433,19 @@ Status InstallPortable(const PackageRecord &package, const InstallerEntry &insta
         if (!status) return status;
     }
 
+    if (previousInstalled)
+        RemoveShortcuts(previous.shortcuts);
+    std::vector<std::wstring> targets;
+    for (const PortableLink &link : links)
+        targets.push_back(link.target);
+    std::vector<std::wstring> shortcuts;
+    const Status shortcutStatus = CreateShortcuts(WideFromUtf8(package.name), targets,
+                                                  {KnownFolder(machineScope ? CSIDL_COMMON_PROGRAMS : CSIDL_PROGRAMS),
+                                                   KnownFolder(machineScope ? CSIDL_COMMON_DESKTOPDIRECTORY : CSIDL_DESKTOPDIRECTORY)},
+                                                  shortcuts);
+    if (!shortcutStatus)
+        std::printf("%s\n", shortcutStatus.message.c_str());
+
     HKEY key = nullptr;
     const std::wstring subKey = std::wstring(ArpUninstallKey) + L"\\" + WideFromUtf8(productCode);
     const LONG result = RegCreateKeyExW(machineScope ? HKEY_LOCAL_MACHINE : HKEY_CURRENT_USER, subKey.c_str(), 0, nullptr, 0,
@@ -395,6 +467,7 @@ Status InstallPortable(const PackageRecord &package, const InstallerEntry &insta
     if (status) status = SetMultiString(key, L"LntGetSymlinks", symlinks);
     if (status) status = SetMultiString(key, L"LntGetPathEntries", pathEntries);
     if (status) status = SetMultiString(key, L"LntGetFiles", trackedFiles);
+    if (status) status = SetMultiString(key, L"LntGetShortcuts", shortcuts);
     if (status) status = SetDword(key, L"InstallDirectoryCreated", directoryCreated ? 1 : 0);
     if (status) status = SetDword(key, L"InstallDirectoryAddedToPath", pathEntries.empty() ? 0 : 1);
     RegCloseKey(key);
@@ -405,6 +478,49 @@ Status InstallPortable(const PackageRecord &package, const InstallerEntry &insta
         std::printf("PATH was updated; restart the shell to use the new command.\n");
     TracePortable("installed " + package.id + " into " + Utf8FromWide(installDirectory));
     return Status::Ok();
+}
+
+Status CreateShortcuts(const std::wstring &name, const std::vector<std::wstring> &targets,
+                       const std::vector<std::wstring> &folders, std::vector<std::wstring> &created)
+{
+    const HRESULT initialized = CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    Status status = Status::Ok();
+    bool first = true;
+    for (const std::wstring &target : targets)
+    {
+        if (!IsWindowProgram(target))
+            continue;
+        std::wstring title = name;
+        if (!first)
+        {
+            const std::wstring file = FileNamePart(target);
+            title += L" (" + file.substr(0, file.rfind(L'.')) + L")";
+        }
+        first = false;
+        for (const std::wstring &folder : folders)
+        {
+            const std::wstring shortcut = JoinPath(folder, ShortcutName(title) + L".lnk");
+            if (PathExists(shortcut) && !PointsTo(shortcut, target))
+                continue;
+            const HRESULT result = SaveShortcut(shortcut, target);
+            if (FAILED(result))
+                status = Status::Fail(static_cast<DWORD>(result), "cannot create " + Utf8FromWide(shortcut));
+            else
+                created.push_back(shortcut);
+        }
+    }
+    if (SUCCEEDED(initialized))
+        CoUninitialize();
+    return status;
+}
+
+void RemoveShortcuts(const std::vector<std::wstring> &shortcuts)
+{
+    for (const std::wstring &shortcut : shortcuts)
+    {
+        if (!DeleteFileW(shortcut.c_str()) && PathExists(shortcut))
+            TracePortable("cannot remove the shortcut " + Utf8FromWide(shortcut));
+    }
 }
 
 Status UninstallPortable(const ArpEntry &entry)
@@ -418,6 +534,7 @@ Status UninstallPortable(const ArpEntry &entry)
             return Status::Fail(error, "cannot remove " + Utf8FromWide(symlink) + ": " + WindowsErrorMessage(error));
         }
     }
+    RemoveShortcuts(entry.shortcuts);
     for (const std::wstring &directory : entry.pathEntries)
     {
         const Status status = RemovePathVariable(entry.machine, directory);

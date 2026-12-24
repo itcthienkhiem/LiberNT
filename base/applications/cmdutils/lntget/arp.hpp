@@ -32,6 +32,7 @@ struct ArpEntry
     bool installDirectoryCreated = false;
     bool installDirectoryAddedToPath = false;
     std::vector<std::wstring> symlinks;
+    std::vector<std::wstring> shortcuts;
     std::vector<std::wstring> pathEntries;
     bool filesTracked = false;
     std::vector<std::wstring> files;
@@ -73,6 +74,7 @@ std::vector<TrackedPackage> LoadTrackedPackages();
 int CompareVersions(const std::string &left, const std::string &right);
 
 Status CollectInstalledPackages(SourceManager *source, std::vector<InstalledPackage> &packages);
+std::string InstalledVersionOf(SourceManager &source, const std::string &packageId);
 
 std::wstring BuildUninstallCommand(const ArpEntry &entry, const std::string &installerType, InstallMode mode);
 Status UninstallArpEntry(const ArpEntry &entry, const std::string &installerType, InstallMode mode, DWORD &exitCode,

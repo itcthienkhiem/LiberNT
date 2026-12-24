@@ -15,6 +15,9 @@ namespace lntget
 Status InstallPortable(const PackageRecord &package, const InstallerEntry &installer, const std::wstring &downloadPath,
                        bool machineScope);
 Status UninstallPortable(const ArpEntry &entry);
+Status CreateShortcuts(const std::wstring &name, const std::vector<std::wstring> &targets,
+                       const std::vector<std::wstring> &folders, std::vector<std::wstring> &created);
+void RemoveShortcuts(const std::vector<std::wstring> &shortcuts);
 std::string PortableProductCode(const std::string &packageId);
 Status RunPortableSelfTests();
 

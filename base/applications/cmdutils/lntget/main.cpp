@@ -7,6 +7,7 @@
 
 #define NOMINMAX
 #include <windows.h>
+#include <libernt/brand.h>
 
 #include "arp.hpp"
 #include "portable.hpp"
@@ -48,7 +49,7 @@ struct CommandOptions
 void PrintHelp()
 {
     std::printf(
-        "lntget %.*s - LiberNT package manager for the WinGet community repository\n\n"
+        "lntget %.*s - " OS_BRAND_NAME " package manager for the WinGet community repository\n\n"
         "Usage:\n"
         "  lntget search [[-q] <query>] [--id|--name|--moniker|--tag|--command <value>] [-e] [-n <count>]\n"
         "  lntget show <query> [--id <id>] [-e] [-v <version>]\n"
@@ -266,7 +267,8 @@ int Report(const Status &status)
     return status.code ? static_cast<int>(status.code) : 1;
 }
 
-Status ResolveManifest(SourceManager &source, const CommandOptions &options, PackageRecord &package, Manifest &manifest)
+Status ResolveManifest(SourceManager &source, const CommandOptions &options, PackageRecord &package, Manifest &manifest,
+                       bool compatible = false)
 {
     if (options.query.empty())
         return Status::Fail(ERROR_INVALID_PARAMETER, "a package query or --id is required");
@@ -279,6 +281,11 @@ Status ResolveManifest(SourceManager &source, const CommandOptions &options, Pac
         return status;
     if (options.hasVersion)
         package.version = options.version;
+    else if (compatible)
+    {
+        status = source.FetchCompatibleManifest(package, options.selection, InstalledVersionOf(source, package.id), manifest);
+        return status;
+    }
     std::string yaml;
     status = source.FetchInstallerManifest(package, yaml);
     if (!status)
@@ -375,7 +382,7 @@ Status DownloadOrInstallCommand(SourceManager &source, const CommandOptions &opt
 {
     PackageRecord package;
     Manifest manifest;
-    Status status = ResolveManifest(source, options, package, manifest);
+    Status status = ResolveManifest(source, options, package, manifest, install);
     if (!status)
         return status;
     if (manifest.hasAgreements)
@@ -629,6 +636,7 @@ Status UpgradeCommand(SourceManager &source, const CommandOptions &options)
             install.query = group.id;
             install.field = SearchField::Id;
             install.exact = true;
+            install.selection.newerOnly = true;
             status = DownloadOrInstallCommand(source, install, true);
             if (!status)
             {
@@ -657,6 +665,7 @@ Status UpgradeCommand(SourceManager &source, const CommandOptions &options)
     install.query = group.id;
     install.field = SearchField::Id;
     install.exact = true;
+    install.selection.newerOnly = true;
     status = DownloadOrInstallCommand(source, install, true);
     if (!status)
         return status;

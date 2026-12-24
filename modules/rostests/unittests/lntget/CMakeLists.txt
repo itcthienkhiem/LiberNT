@@ -12,8 +12,10 @@ endforeach()
 
 list(APPEND SOURCE
     OperationQueue.cpp
+    PortableShortcut.cpp
     RowButtons.cpp
     ScrollClip.cpp
+    VersionFallback.cpp
     ${LNTGET_SOURCE}
     ${REACTOS_SOURCE_DIR}/base/applications/cmdutils/lntget/lntget.rc
     testlist.c)
@@ -26,6 +28,6 @@ set_module_type(lntget_unittest win32cui)
 if(MSVC)
     set_target_cpp_properties(lntget_unittest WITH_EXCEPTIONS)
 endif()
-target_link_libraries(lntget_unittest cppstl cpprt minizip zlib)
-add_importlibs(lntget_unittest advapi32 bcrypt comctl32 crypt32 gdi32 shell32 user32 wininet msvcrt kernel32 ntdll)
+target_link_libraries(lntget_unittest uuid cppstl cpprt minizip zlib)
+add_importlibs(lntget_unittest ole32 advapi32 bcrypt comctl32 crypt32 gdi32 shell32 user32 wininet msvcrt kernel32 ntdll)
 add_rostests_file(TARGET lntget_unittest)

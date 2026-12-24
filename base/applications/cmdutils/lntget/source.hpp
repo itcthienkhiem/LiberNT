@@ -9,6 +9,7 @@
 
 #include "http.hpp"
 #include "sqlite_index.hpp"
+#include "manifest.hpp"
 
 namespace lntget
 {
@@ -28,6 +29,8 @@ public:
     Status Search(const PackageQuery &query, std::vector<PackageRecord> &results);
     Status Resolve(const PackageQuery &query, PackageRecord &package);
     Status FetchInstallerManifest(const PackageRecord &package, std::string &yaml);
+    Status FetchCompatibleManifest(PackageRecord &package, const SelectionOptions &options, const std::string &installed,
+                                   Manifest &manifest);
     Status LoadArpCorrelation(std::map<std::string, PackageRecord> &productCodes,
                               std::map<std::string, PackageRecord> &packages);
     Status LoadCatalog(Catalog &catalog);
@@ -35,6 +38,8 @@ public:
 private:
     Status ActivateSource(const std::wstring &sourcePackage, bool copyPackage);
     Status UpdateUnlocked();
+    Status FetchVersionData(const PackageRecord &package, std::string &yaml);
+    Status FetchManifestFile(const std::string &versionData, const std::string &wantedVersion, std::string &yaml);
 
     class Guard
     {

@@ -9,6 +9,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <shellapi.h>
+#include <libernt/brand.h>
 
 #include "arp.hpp"
 #include "category.hpp"
@@ -956,14 +957,24 @@ private:
         update.stage = OperationStage::Preparing;
         Post(update);
 
-        std::string yaml;
-        Status status = source_->FetchInstallerManifest(job.package, yaml);
-        Manifest manifest;
-        if (status) status = ParseInstallerManifest(yaml, manifest);
-        if (status && (!AsciiEquals(job.package.id, manifest.id) || job.package.version != manifest.version))
-            status = Status::Fail(ERROR_BAD_FORMAT, "manifest identity does not match the source index");
-
         job.options.downloadOnly = !job.install;
+        std::string yaml;
+        Manifest manifest;
+        Status status;
+        if (job.install)
+        {
+            const std::string installed = InstalledVersionOf(*source_, job.package.id);
+            job.options.newerOnly = !installed.empty();
+            status = source_->FetchCompatibleManifest(job.package, job.options, installed, manifest);
+        }
+        else
+        {
+            status = source_->FetchInstallerManifest(job.package, yaml);
+            if (status) status = ParseInstallerManifest(yaml, manifest);
+            if (status && (!AsciiEquals(job.package.id, manifest.id) || job.package.version != manifest.version))
+                status = Status::Fail(ERROR_BAD_FORMAT, "manifest identity does not match the source index");
+        }
+
         job.options.acceptPackageAgreements = job.acceptAgreements;
         if (status) status = SelectInstaller(manifest, job.options, job.installer);
         if (status && job.install) status = PlanPackageDependencies(*source_, job.installer, job.options, job.dependencies);
@@ -3866,7 +3877,7 @@ LRESULT CALLBACK CatsProc(HWND window, UINT message, WPARAM wParam, LPARAM lPara
 void ShowAbout(HWND owner)
 {
     const std::wstring text = L"lntget " + WideFromUtf8(Version) +
-                              L"\nLiberNT package manager for the WinGet community repository\n\n"
+                              L"\n" OS_BRAND_NAME_W L" package manager for the WinGet community repository\n\n"
                               L"Copyright (C) 2026 Ahmed Arif\n"
                               L"Licensed under the GNU General Public License, version 3 or later.\n\n"
                               L"WinGet community repository and source index:\n"
@@ -4536,7 +4547,7 @@ Status RunCatalogGui(SourceManager &source, const std::string &initialQuery)
     UpdateActionButtons(state);
 
     MessageBoxW(window,
-                L"The winget catalog contains applications published for Windows. Some packages may not install or run correctly on LiberNT yet.",
+                L"The winget catalog contains applications published for Windows. Some packages may not install or run correctly on " OS_BRAND_NAME_W L" yet.",
                 L"lntget compatibility notice", MB_OK | MB_ICONWARNING);
 
     MSG message{};

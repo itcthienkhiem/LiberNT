@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include "manifest.hpp"
+#include "arp.hpp"
 #include "util.hpp"
 #include "yaml.hpp"
 
@@ -662,6 +663,36 @@ std::string ArchitectureName(MachineArchitecture architecture)
 std::string EffectiveInstallerType(const InstallerEntry &installer)
 {
     return AsciiEquals(installer.type, "zip") ? installer.nestedType : installer.type;
+}
+
+Status SelectCompatibleVersion(std::vector<std::string> versions, const std::string &latest, const std::string &installed,
+                               const SelectionOptions &options, MachineArchitecture machine, const ManifestLoader &load,
+                               std::string &version, Manifest &manifest)
+{
+    std::sort(versions.begin(), versions.end(), [](const std::string &left, const std::string &right) {
+        return CompareVersions(left, right) > 0;
+    });
+    version = latest;
+    const Status status = load(latest, manifest);
+    InstallerEntry installer;
+    if (!status || SelectInstallerForMachine(manifest, options, machine, installer).code != ERROR_NOT_SUPPORTED)
+        return status;
+    unsigned attempts = 0;
+    for (const std::string &candidate : versions)
+    {
+        if (CompareVersions(candidate, latest) >= 0 || (!installed.empty() && CompareVersions(candidate, installed) < (options.newerOnly ? 1 : 0)))
+            continue;
+        if (++attempts > 10)
+            break;
+        Manifest older;
+        if (load(candidate, older) && SelectInstallerForMachine(older, options, machine, installer))
+        {
+            version = candidate;
+            manifest = older;
+            break;
+        }
+    }
+    return status;
 }
 
 Status SelectInstaller(const Manifest &manifest, const SelectionOptions &options, InstallerEntry &installer)

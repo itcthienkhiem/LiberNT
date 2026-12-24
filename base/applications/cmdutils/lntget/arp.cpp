@@ -137,6 +137,7 @@ void EnumerateView(bool machine, bool wow64View, std::vector<ArpEntry> &entries)
             entry.installDirectoryCreated = ReadDword(key, L"InstallDirectoryCreated") != 0;
             entry.installDirectoryAddedToPath = ReadDword(key, L"InstallDirectoryAddedToPath") != 0;
             entry.symlinks = ReadArpMultiString(key, L"LntGetSymlinks");
+            entry.shortcuts = ReadArpMultiString(key, L"LntGetShortcuts");
             entry.pathEntries = ReadArpMultiString(key, L"LntGetPathEntries");
             entry.filesTracked = HasValue(key, L"LntGetFiles");
             entry.files = ReadArpMultiString(key, L"LntGetFiles");
@@ -569,6 +570,22 @@ std::vector<TrackedPackage> LoadTrackedPackages()
     }
     RegCloseKey(root);
     return packages;
+}
+
+std::string InstalledVersionOf(SourceManager &source, const std::string &packageId)
+{
+    std::vector<InstalledPackage> packages;
+    CollectInstalledPackages(&source, packages);
+    std::string installed;
+    for (const InstalledPackage &package : packages)
+    {
+        if (!package.correlated || !AsciiEquals(package.packageId, packageId))
+            continue;
+        const std::string version = Utf8FromWide(package.entry.version);
+        if (installed.empty() || CompareVersions(version, installed) > 0)
+            installed = version;
+    }
+    return installed;
 }
 
 int CompareVersions(const std::string &left, const std::string &right)

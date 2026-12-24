@@ -331,6 +331,23 @@ Status ParseVersionData(const std::string &yaml, const std::string &wantedVersio
     return Status::Ok();
 }
 
+Status ListVersions(const std::string &yaml, std::vector<std::string> &versions)
+{
+    YamlNode root;
+    Status status = ParseYaml(yaml, root);
+    if (!status)
+        return Status::Fail(status.code, "source version metadata is invalid: " + status.message);
+    const YamlNode *list = root.Find("vD");
+    if (!root.IsMapping() || !list || !list->IsSequence())
+        return Status::Fail(ERROR_BAD_FORMAT, "source version metadata has no version list");
+    for (const YamlNode &entry : list->items)
+    {
+        const YamlNode *version = entry.Find("v");
+        if (version) versions.push_back(version->Text());
+    }
+    return Status::Ok();
+}
+
 bool ValidPackageIdentifier(const std::string &id)
 {
     if (id.empty() || id.size() > 128)
@@ -518,9 +535,8 @@ Status SourceManager::LoadCatalog(Catalog &catalog)
     return status ? index_.LoadCatalog(catalog) : status;
 }
 
-Status SourceManager::FetchInstallerManifest(const PackageRecord &package, std::string &yaml)
+Status SourceManager::FetchVersionData(const PackageRecord &package, std::string &yaml)
 {
-    Guard guard(lock_);
     Status status = EnsureReady();
     if (!status) return status;
     if (!ValidPackageIdentifier(package.id))
@@ -548,15 +564,17 @@ Status SourceManager::FetchInstallerManifest(const PackageRecord &package, std::
     if (std::memcmp(actualVersionDataHash, package.manifestHash, sizeof(actualVersionDataHash)) != 0)
         return Status::Fail(ERROR_CRC, "downloaded version metadata does not match the signed source index hash");
 
-    std::string versionDataYaml;
-    status = DecompressMsZip(response.body, versionDataYaml);
-    if (!status) return status;
+    return DecompressMsZip(response.body, yaml);
+}
+
+Status SourceManager::FetchManifestFile(const std::string &versionData, const std::string &wantedVersion, std::string &yaml)
+{
     VersionDataRecord version;
-    status = ParseVersionData(versionDataYaml, package.version, version);
+    Status status = ParseVersionData(versionData, wantedVersion, version);
     if (!status) return status;
 
     const std::wstring manifestUrl = std::wstring(CommunitySourceBase) + UrlEncodePath(version.relativePath);
-    response = HttpResponse();
+    HttpResponse response;
     status = http_.Get(manifestUrl, std::wstring(), response);
     if (!status) return status;
     if (response.statusCode != HTTP_STATUS_OK)
@@ -571,6 +589,43 @@ Status SourceManager::FetchInstallerManifest(const PackageRecord &package, std::
         return Status::Fail(ERROR_CRC, "downloaded manifest does not match the signed version metadata hash");
     yaml.assign(reinterpret_cast<const char *>(response.body.data()), response.body.size());
     return Status::Ok();
+}
+
+Status SourceManager::FetchInstallerManifest(const PackageRecord &package, std::string &yaml)
+{
+    Guard guard(lock_);
+    std::string versionData;
+    Status status = FetchVersionData(package, versionData);
+    return status ? FetchManifestFile(versionData, package.version, yaml) : status;
+}
+
+Status SourceManager::FetchCompatibleManifest(PackageRecord &package, const SelectionOptions &options,
+                                              const std::string &installed, Manifest &manifest)
+{
+    Guard guard(lock_);
+    std::string versionData;
+    Status status = FetchVersionData(package, versionData);
+    if (!status) return status;
+    std::vector<std::string> versions;
+    status = ListVersions(versionData, versions);
+    if (!status) return status;
+    const auto load = [this, &versionData, &package](const std::string &wanted, Manifest &loaded) {
+        std::string yaml;
+        Status result = FetchManifestFile(versionData, wanted, yaml);
+        if (result) result = ParseInstallerManifest(yaml, loaded);
+        if (result && (!AsciiEquals(package.id, loaded.id) || wanted != loaded.version))
+            result = Status::Fail(ERROR_BAD_FORMAT, "manifest identity does not match the source index");
+        return result;
+    };
+    std::string chosen;
+    status = SelectCompatibleVersion(versions, package.version, installed, options, CurrentMachineArchitecture(), load,
+                                     chosen, manifest);
+    if (status && chosen != package.version)
+    {
+        std::printf("Version %s has no installer for this system; using %s.\n", package.version.c_str(), chosen.c_str());
+        package.version = chosen;
+    }
+    return status;
 }
 
 Status RunSourceSelfTests()

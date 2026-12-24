@@ -170,6 +170,7 @@ enum class InstallMode
 
 struct SelectionOptions
 {
+    bool newerOnly = false;
     bool hasArchitecture = false;
     std::string architecture;
     bool skipArchitectureApplicability = false;
