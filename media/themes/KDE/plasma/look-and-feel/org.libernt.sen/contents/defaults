@@ -1,0 +1,24 @@
+[kdeglobals][General]
+AccentColor=190,36,104
+ColorScheme=Sen
+font=Segoe UI Variable Text,10
+
+[kdeglobals][KDE]
+widgetStyle=kvantum
+
+[Kvantum/kvantum.kvconfig][General]
+theme=Sen
+
+[plasmarc][Theme]
+name=sen
+
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__sen
+
+[LiberNT:Accent]
+Dark=255,158,196
+
+[LiberNT:Mode]
+Light=org.libernt.sen
+Dark=org.libernt.sendark

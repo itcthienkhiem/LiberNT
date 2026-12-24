@@ -877,6 +877,13 @@ static BOOL UXTHEME_AppUsesDarkContent(HWND hwnd)
     return Root && Root != hwnd && GetPropW(Root, szAllowDarkModeProp);
 }
 
+static BOOL UXTHEME_HasLightWindowColor(void)
+{
+    COLORREF Color = GetSysColor(COLOR_WINDOW);
+
+    return GetRValue(Color) * 299 + GetGValue(Color) * 587 + GetBValue(Color) * 114 >= 128 * 1000;
+}
+
 static BOOL UXTHEME_UseLightClasses(HWND hwnd, LPCWSTR classList, DWORD flags)
 {
     if ((flags & OTD_NONCLIENT) && !lstrcmpiW(classList, L"WINDOW"))
@@ -885,7 +892,7 @@ static BOOL UXTHEME_UseLightClasses(HWND hwnd, LPCWSTR classList, DWORD flags)
         return TRUE;
     if (UXTHEME_AppUsesDarkContent(hwnd))
         return FALSE;
-    return UXTHEME_UsesDefaultSysColors();
+    return UXTHEME_UsesDefaultSysColors() && UXTHEME_HasLightWindowColor();
 }
 
 static const struct

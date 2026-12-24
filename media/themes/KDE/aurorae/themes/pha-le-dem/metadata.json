@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiberNT"
+            }
+        ],
+        "Category": "",
+        "Description": "Smoked crystal glass over neon light, built on the Earzu Dark structure by Earzu Chan",
+        "Id": "pha-le-dem",
+        "License": "GPL-2.0-or-later",
+        "Name": "Pha Lê Đêm",
+        "Version": "1.0"
+    }
+}

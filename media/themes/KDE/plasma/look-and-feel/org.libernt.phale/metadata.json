@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiberNT"
+            }
+        ],
+        "Category": "",
+        "Description": "Clear crystal glass over blue and violet light, built on the Earzu structure by Earzu Chan",
+        "Id": "org.libernt.phale",
+        "License": "GPL-2.0-or-later",
+        "Name": "Pha Lê",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

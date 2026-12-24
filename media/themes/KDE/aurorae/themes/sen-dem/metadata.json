@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiberNT"
+            }
+        ],
+        "Category": "",
+        "Description": "Moonlit lotus on deep plum glass, built on the Earzu Dark structure by Earzu Chan",
+        "Id": "sen-dem",
+        "License": "GPL-2.0-or-later",
+        "Name": "Sen Đêm",
+        "Version": "1.0"
+    }
+}

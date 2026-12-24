@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiberNT"
+            }
+        ],
+        "Category": "",
+        "Description": "Lotus pink on warm pearl glass, built on the Earzu structure by Earzu Chan",
+        "Id": "sen",
+        "License": "GPL-2.0-or-later",
+        "Name": "Sen",
+        "Version": "1.0"
+    }
+}

@@ -27,6 +27,10 @@ terms, current clearance status, and required provenance record.
 | Sunlit Meadow.jpg        | Unrecorded   | Unrecorded      | User supplied          |
 | Misty Forest.jpg        | Unsplash     | Daniil Silantev | unsplash.com            |
 | Fog Ridge.jpg           | Pexels       | raulling        | pexels.com              |
+| Sen.jpg                 | GPL-2.0+     | LiberNT         | generated               |
+| Sen Dem.jpg             | GPL-2.0+     | LiberNT         | generated               |
+| Pha Le.jpg              | GPL-2.0+     | LiberNT         | generated               |
+| Pha Le Dem.jpg          | GPL-2.0+     | LiberNT         | generated               |
 |-------------------------|--------------|-----------------|-------------------------|
 
 * The exact content type and account tier are not recorded. These images must
@@ -53,3 +57,9 @@ provenance record is in LICENSE.txt.
 HKCU Control Panel\Desktop\Wallpaper in image/data/hivedef.inf.
 
 The wallpapers are included in every built image.
+
+"Sen.jpg" and "Sen Dem.jpg" are original drawings painted by
+media/themes/KDE/sources/sen/wallpaper.py for the Sen and Sen Dem themes.
+
+"Pha Le.jpg" and "Pha Le Dem.jpg" are original drawings painted by
+media/themes/KDE/sources/pha-le/wallpaper.py for the Pha Le and Pha Le Dem themes.

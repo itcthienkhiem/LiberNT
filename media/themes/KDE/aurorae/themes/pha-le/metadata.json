@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/Decoration",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LiberNT"
+            }
+        ],
+        "Category": "",
+        "Description": "Clear crystal glass over blue and violet light, built on the Earzu structure by Earzu Chan",
+        "Id": "pha-le",
+        "License": "GPL-2.0-or-later",
+        "Name": "Pha Lê",
+        "Version": "1.0"
+    }
+}

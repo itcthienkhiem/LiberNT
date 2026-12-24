@@ -124,6 +124,7 @@ typedef struct _LNT_FRAME_MARGINS
 #define LNT_THEME_VALUE_COLORS L"ColorScheme"
 #define LNT_THEME_VALUE_WIDGETS L"WidgetTheme"
 #define LNT_THEME_VALUE_GLOBAL L"GlobalTheme"
+#define LNT_THEME_VALUE_INITIAL L"InitialTheme"
 #define LNT_THEME_VALUE_WIDGETSTYLE L"WidgetStyle"
 #define LNT_THEME_VALUE_DECORATION L"Decoration"
 #define LNT_THEME_VALUE_SAVEDCOLORS L"SavedSystemColors"
