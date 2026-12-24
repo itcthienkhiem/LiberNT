@@ -78,6 +78,8 @@ extern void func_ConsoleProcessInheritance(void);
 extern void func_ConsoleReadSharedInput(void);
 extern void func_ConsoleReadRemainder(void);
 extern void func_ConsoleScrollFill(void);
+extern void func_ConsoleUnicodeInput(void);
+extern void func_ConsoleWindowClass(void);
 extern void func_ConsoleVirtualTerminal(void);
 extern void func_CopyContext(void);
 extern void func_CopyFile(void);
@@ -426,6 +428,8 @@ const struct test winetest_testlist[] =
     { "ConsoleReadSharedInput",      func_ConsoleReadSharedInput },
     { "ConsoleReadRemainder",        func_ConsoleReadRemainder },
     { "ConsoleScrollFill",           func_ConsoleScrollFill },
+    { "ConsoleUnicodeInput",         func_ConsoleUnicodeInput },
+    { "ConsoleWindowClass",          func_ConsoleWindowClass },
     { "ConsoleVirtualTerminal",      func_ConsoleVirtualTerminal },
     { "CopyContext",                 func_CopyContext },
     { "CopyFile",                func_CopyFile },

@@ -1,7 +1,7 @@
 /*
  * PROJECT:     LiberNT DirectX Diagnostic Tool
  * LICENSE:     GPL-3.0-or-later (https://spdx.org/licenses/GPL-3.0-or-later)
- * PURPOSE:     Rotating LiberNT mark drawn by the Direct3D tests
+ * PURPOSE:     Rotating system mark drawn by the Direct3D tests
  * COPYRIGHT:   Copyright 2026 Ahmed ARIF <arif.ing@outlook.com>
  */
 
@@ -9,16 +9,16 @@
 #include <math.h>
 #include <windef.h>
 
+#include <libernt/bootmark.h>
 #include "d3dmark.h"
 
-#define MARK_POLYGONS 2
-#define MARK_CORNERS 6
-#define MARK_INNER_CORNER 2
+#define MARK_POLYGONS BOOT_MARK_SHARDS
+#define MARK_CORNERS BOOT_MARK_CORNERS
 #define MARK_WALLS (MARK_POLYGONS * MARK_CORNERS)
-#define MARK_CENTER_X 203.5f
-#define MARK_CENTER_Y 178.0f
+#define MARK_CENTER_X (BOOT_MARK_WIDTH * 0.5f)
+#define MARK_CENTER_Y (BOOT_MARK_HEIGHT * 0.5f)
 #define MARK_STROKE 88.0f
-#define MARK_SCALE (2.2f / 407.0f)
+#define MARK_SCALE (2.2f / BOOT_MARK_WIDTH)
 #define MARK_CAMERA_DISTANCE 4.0f
 #define MARK_AMBIENT 0.55f
 #define MARK_DIFFUSE 0.45f
@@ -56,22 +56,15 @@ typedef struct
     UINT Count;
 } MARK_FRAME;
 
-/* The two strokes of media/graphics/branding/libernt-mark.svg; the inner corner of each comes third */
-static const MARK_POINT MarkOutline[MARK_POLYGONS][MARK_CORNERS] =
-{
-    {{0.0f, 60.0f}, {88.0f, 60.0f}, {88.0f, 268.0f}, {299.0f, 268.0f}, {299.0f, 356.0f}, {0.0f, 356.0f}},
-    {{407.0f, 296.0f}, {319.0f, 296.0f}, {319.0f, 89.0f}, {108.0f, 89.0f}, {108.0f, 0.0f}, {407.0f, 0.0f}},
-};
-
 static const MARK_VECTOR MarkLight = {-0.2491f, 0.4983f, -0.8305f};
-static const BYTE MarkColor[3] = {0x01, 0x61, 0xB6};
+static const BYTE MarkColor[3] = {0x6A, 0x4C, 0xF4};
 
 static MARK_POINT MarkCorner(UINT Polygon, UINT Corner)
 {
     MARK_POINT Point;
 
-    Point.x = (MarkOutline[Polygon][Corner % MARK_CORNERS].x - MARK_CENTER_X) * MARK_SCALE;
-    Point.y = (MARK_CENTER_Y - MarkOutline[Polygon][Corner % MARK_CORNERS].y) * MARK_SCALE;
+    Point.x = (BootMarkShards[Polygon][Corner % MARK_CORNERS].X - MARK_CENTER_X) * MARK_SCALE;
+    Point.y = (MARK_CENTER_Y - BootMarkShards[Polygon][Corner % MARK_CORNERS].Y) * MARK_SCALE;
     return Point;
 }
 
@@ -246,9 +239,9 @@ static VOID MarkEmitFace(MARK_FRAME *Frame, FLOAT z)
 
     for (Polygon = 0; Polygon < MARK_POLYGONS; ++Polygon)
     {
-        for (Corner = MARK_INNER_CORNER + 1; Corner < MARK_INNER_CORNER + MARK_CORNERS - 1; ++Corner)
+        for (Corner = 1; Corner < MARK_CORNERS - 1; ++Corner)
         {
-            MarkEmit(Frame, MarkCorner(Polygon, MARK_INNER_CORNER), z, Color);
+            MarkEmit(Frame, MarkCorner(Polygon, 0), z, Color);
             MarkEmit(Frame, MarkCorner(Polygon, Corner), z, Color);
             MarkEmit(Frame, MarkCorner(Polygon, Corner + 1), z, Color);
         }

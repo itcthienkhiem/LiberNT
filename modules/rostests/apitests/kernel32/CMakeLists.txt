@@ -83,6 +83,8 @@ list(APPEND SOURCE
     ConsoleReadSharedInput.c
     ConsoleReadRemainder.c
     ConsoleScrollFill.c
+    ConsoleUnicodeInput.c
+    ConsoleWindowClass.c
     ConsoleVirtualTerminal.c
     CopyContext.c
     CopyFile.c

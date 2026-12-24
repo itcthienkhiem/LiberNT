@@ -15,10 +15,9 @@
 #define VIEW_HEIGHT 180
 #define FRAME_STEP_MS 80
 #define FRAME_LAST_MS 12000
-#define MARK_BLUE 0xff0161b6
-#define MARK_WIDTH 407.0
-#define MARK_HEIGHT 356.0
-#define MARK_STROKE 88.0
+#define MARK_COLOR 0xff6a4cf4
+#define MARK_WIDTH 392.0
+#define MARK_HEIGHT 320.0
 
 static DWORD Painted[VIEW_HEIGHT][VIEW_WIDTH];
 static FLOAT PaintedRhw[VIEW_HEIGHT][VIEW_WIDTH];
@@ -124,6 +123,7 @@ static VOID TestDrawOrder(VOID)
 static VOID TestFacingTheViewer(VOID)
 {
     LONG Left = VIEW_WIDTH, Right = -1, Top = VIEW_HEIGHT, Bottom = -1, Row, x, y;
+    static const struct { double Start, End; } Shards[] = { { 18.0, 114.0 }, { 152.4, 241.2 }, { 271.5, 310.3 } };
     LONG Runs[4][2];
     UINT RunCount = 0;
     double Width, Height;
@@ -134,7 +134,7 @@ static VOID TestFacingTheViewer(VOID)
     {
         for (x = 0; x < VIEW_WIDTH; ++x)
         {
-            if (Painted[y][x] != MARK_BLUE)
+            if (Painted[y][x] != MARK_COLOR)
                 continue;
             Left = min(Left, x);
             Right = max(Right, x);
@@ -149,39 +149,41 @@ static VOID TestFacingTheViewer(VOID)
     Width = Right - Left + 1;
     Height = Bottom - Top + 1;
     ok(fabs(Height / Width - MARK_HEIGHT / MARK_WIDTH) < 0.02, "Mark is %.0f x %.0f pixels\n", Width, Height);
-    ok(Painted[VIEW_HEIGHT / 2][VIEW_WIDTH / 2] == 0, "The middle of the mark is drawn: 0x%08lx\n", Painted[VIEW_HEIGHT / 2][VIEW_WIDTH / 2]);
+    ok(Painted[VIEW_HEIGHT / 2][VIEW_WIDTH / 2] == MARK_COLOR, "The middle of the mark is 0x%08lx\n", Painted[VIEW_HEIGHT / 2][VIEW_WIDTH / 2]);
 
     Row = (Top + Bottom) / 2;
     for (x = Left; x <= Right && RunCount < ARRAYSIZE(Runs); ++x)
     {
-        if (Painted[Row][x] != MARK_BLUE || (x > Left && Painted[Row][x - 1] == MARK_BLUE))
+        if (Painted[Row][x] != MARK_COLOR || (x > Left && Painted[Row][x - 1] == MARK_COLOR))
             continue;
         Runs[RunCount][0] = x;
-        while (x <= Right && Painted[Row][x] == MARK_BLUE)
+        while (x <= Right && Painted[Row][x] == MARK_COLOR)
             ++x;
         Runs[RunCount++][1] = x - 1;
     }
-    ok(RunCount == 2, "%u strokes cross the middle row\n", RunCount);
-    if (RunCount != 2)
+    ok(RunCount == ARRAYSIZE(Shards), "%u shards cross the middle row\n", RunCount);
+    if (RunCount != ARRAYSIZE(Shards))
         return;
-    ok(fabs((Runs[0][1] - Runs[0][0] + 1) - Width * MARK_STROKE / MARK_WIDTH) <= 1.5,
-       "Left stroke is %ld pixels of %.0f\n", Runs[0][1] - Runs[0][0] + 1, Width);
-    ok(fabs((Runs[1][1] - Runs[1][0] + 1) - Width * MARK_STROKE / MARK_WIDTH) <= 1.5,
-       "Right stroke is %ld pixels of %.0f\n", Runs[1][1] - Runs[1][0] + 1, Width);
-    ok(Runs[0][0] == Left && Runs[1][1] == Right, "Strokes span %ld-%ld, mark %ld-%ld\n", Runs[0][0], Runs[1][1], Left, Right);
+    for (x = 0; x < ARRAYSIZE(Shards); ++x)
+    {
+        ok(fabs(Runs[x][0] - Left - Width * Shards[x].Start / MARK_WIDTH) <= 1.5, "Shard %ld starts at %ld, mark %ld-%ld\n",
+           x, Runs[x][0], Left, Right);
+        ok(fabs(Runs[x][1] + 1 - Left - Width * Shards[x].End / MARK_WIDTH) <= 1.5, "Shard %ld ends at %ld, mark %ld-%ld\n",
+           x, Runs[x][1], Left, Right);
+    }
 }
 
 static VOID TestClipSpace(VOID)
 {
     static const D3DTEST_VERTEX Input[] =
     {
-        { 0.0f, 0.0f, 0.25f, 1.0f, MARK_BLUE },
+        { 0.0f, 0.0f, 0.25f, 1.0f, MARK_COLOR },
         { VIEW_WIDTH, VIEW_HEIGHT, 0.75f, 1.0f, 0x80ff0000 },
         { VIEW_WIDTH / 2.0f, VIEW_HEIGHT / 4.0f, 0.5f, 1.0f, 0xff00ff00 },
     };
     static const FLOAT Expected[ARRAYSIZE(Input)][8] =
     {
-        { -1.0f, 1.0f, 0.25f, 1.0f, 1.0f / 255.0f, 97.0f / 255.0f, 182.0f / 255.0f, 1.0f },
+        { -1.0f, 1.0f, 0.25f, 1.0f, 106.0f / 255.0f, 76.0f / 255.0f, 244.0f / 255.0f, 1.0f },
         { 1.0f, -1.0f, 0.75f, 1.0f, 1.0f, 0.0f, 0.0f, 128.0f / 255.0f },
         { 0.0f, 0.5f, 0.5f, 1.0f, 0.0f, 1.0f, 0.0f, 1.0f },
     };

@@ -7,6 +7,7 @@
 
 #include <apitest.h>
 #include <strsafe.h>
+#include <libernt/brand.h>
 
 static CHAR Output[32768];
 
@@ -90,7 +91,7 @@ START_TEST(ServicingHelp)
 
         Exit = RunDism(L"/Quiet /Cleanup-Image");
         ok(Exit == ERROR_NOT_SUPPORTED, "standalone /Cleanup-Image exited with %lu\n", Exit);
-        ok(strstr(Output, "The /Cleanup-Image command is unavailable in LiberNT DISM.") != NULL,
+        ok(strstr(Output, "The /Cleanup-Image command is unavailable in " OS_BRAND_NAME " DISM.") != NULL,
            "the quiet diagnostic omitted the command:\n%s\n", Output);
     }
 

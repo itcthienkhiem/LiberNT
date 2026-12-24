@@ -12,6 +12,7 @@
 #include <libernt/dwmframe.h>
 #include "plasmapopup.h"
 #include "taskbarpin.h"
+#include <libernt/brand.h>
 
 #define KO_KEY START_PINS_KEY
 
@@ -1160,7 +1161,7 @@ public:
 
             if (!GetComputerNameW(szHost, &cchHost))
                 szHost[0] = 0;
-            StringCchPrintfW(szInfo, _countof(szInfo), L"%s@%s (LiberNT)", m_Data.UserName ? m_Data.UserName : L"",
+            StringCchPrintfW(szInfo, _countof(szInfo), L"%s@%s (" OS_BRAND_NAME_W L")", m_Data.UserName ? m_Data.UserName : L"",
                              szHost);
             DrawText2(hdc, szInfo, m_rcName, Ink, m_hFont, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
         }

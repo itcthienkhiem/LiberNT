@@ -17,6 +17,7 @@
 #include <winreg.h>
 #include <wchar.h>
 #include <libernt/dwmframe.h>
+#include <libernt/brand.h>
 
 #ifndef STATUS_INVALID_HANDLE
 #define STATUS_INVALID_HANDLE           ((NTSTATUS)0xC0000008L)
@@ -103,7 +104,7 @@ RunningOnReactOS(void)
             Type == REG_SZ)
         {
             Product[ARRAYSIZE(Product) - 1] = L'\0';
-            if (wcsstr(Product, L"LiberNT") != NULL)
+            if (wcsstr(Product, OS_BRAND_NAME_W) != NULL)
                 Cached = 1;
         }
         RegCloseKey(Key);
