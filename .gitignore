@@ -28,3 +28,6 @@ feeds.conf
 /submodules/openh264/
 /submodules/openssl/
 /submodules/winui/
+
+# graphify knowledge graph (generated)
+graphify-out/
