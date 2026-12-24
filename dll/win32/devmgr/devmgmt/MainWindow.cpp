@@ -10,6 +10,7 @@
 #include "precomp.h"
 #include "devmgmt.h"
 #include "MainWindow.h"
+#include <libernt/brand.h>
 
 /* DATA *****************************************************/
 
@@ -661,7 +662,7 @@ CDeviceManager::OnCommand(_In_ WPARAM wParam,
             CAtlStringW szAppAuthors;
 
             if (!szAppName.LoadStringW(g_hThisInstance, IDS_APPNAME))
-                szAppName = L"LiberNT Device Manager";
+                szAppName = OS_BRAND_NAME_W L" Device Manager";
             if (!szAppAuthors.LoadStringW(g_hThisInstance, IDS_APP_AUTHORS))
                 szAppAuthors = L"";
             ShellAboutW(m_hMainWnd, szAppName, szAppAuthors,

@@ -9,6 +9,7 @@
 #include <ntpoapi.h>
 #include <ntstrsafe.h>
 #include <vmbusapi.h>
+#include <libernt/brand.h>
 
 #define NDEBUG
 #include <debug.h>
@@ -977,7 +978,7 @@ VmicAutoPoolItem(
             return TRUE;
         case 5:
             *Key = L"OSName";
-            RtlStringCchCopyW(Value, Capacity, L"LiberNT");
+            RtlStringCchCopyW(Value, Capacity, OS_BRAND_NAME_W);
             return TRUE;
         case 6:
             *Key = L"OSMajorVersion";

@@ -26,6 +26,7 @@
 
 #include "userinit.h"
 #include <userenv.h>
+#include <libernt/lnttheme.h>
 
 #define CMP_MAGIC  0x01234567
 
@@ -521,8 +522,43 @@ SetUserWallpaper(VOID)
 }
 
 static VOID
+ApplyInitialTheme(VOID)
+{
+    typedef HRESULT (WINAPI *PFN_APPLY_GLOBAL_THEME)(PCWSTR);
+    PFN_APPLY_GLOBAL_THEME pApply;
+    HMODULE hEngine;
+    HRESULT hr;
+    WCHAR szTheme[MAX_PATH];
+    DWORD Size = sizeof(szTheme);
+    LONG rc;
+
+    rc = RegGetValueW(HKEY_CURRENT_USER, LNT_THEME_KEY, LNT_THEME_VALUE_INITIAL,
+                      RRF_RT_REG_SZ, NULL, szTheme, &Size);
+    if (rc != ERROR_SUCCESS)
+        return;
+
+    rc = RegDeleteKeyValueW(HKEY_CURRENT_USER, LNT_THEME_KEY, LNT_THEME_VALUE_INITIAL);
+    if (rc != ERROR_SUCCESS)
+        WARN("Could not remove the initial theme (error %ld)\n", rc);
+
+    hEngine = LoadLibraryW(L"lnttheme.dll");
+    if (!hEngine)
+    {
+        ERR("Could not load the theme engine (error %lu)\n", GetLastError());
+        return;
+    }
+
+    pApply = (PFN_APPLY_GLOBAL_THEME)GetProcAddress(hEngine, "LntThemeApplyGlobalTheme");
+    hr = pApply ? pApply(szTheme) : E_NOTIMPL;
+    if (FAILED(hr))
+        ERR("Could not apply the initial theme %s (0x%lx)\n", debugstr_w(szTheme), hr);
+    FreeLibrary(hEngine);
+}
+
+static VOID
 SetUserSettings(VOID)
 {
+    ApplyInitialTheme();
     UpdatePerUserSystemParameters(1, TRUE);
     SetUserSysColors();
     ReapplyThemeColors();

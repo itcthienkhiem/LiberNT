@@ -7,6 +7,7 @@
 
 #include "winload.h"
 #include <libernt/kdboot.h>
+#include <libernt/brand.h>
 
 #define OSL_STACK_SIZE    0x40000
 #define OSL_MAX_ENTRIES   16
@@ -482,7 +483,7 @@ OslMain(VOID)
     if (!FwDebugEnabled && OslDebugRequested(Options))
     {
         FwDebugEnable();
-        FwDebugAnnounce("LiberNT OS Loader", FALSE);
+        FwDebugAnnounce(OS_BRAND_NAME " OS Loader", FALSE);
     }
     FwDebugScreen = OslHasDebugPort(Options, "SCREEN");
 
@@ -670,7 +671,7 @@ BlMain(VOID)
 {
     PUCHAR Stack;
 
-    FwDebugAnnounce("LiberNT OS Loader", FALSE);
+    FwDebugAnnounce(OS_BRAND_NAME " OS Loader", FALSE);
     OslTrace("OS loader: describing the platform");
     OslArchInitialize();
 

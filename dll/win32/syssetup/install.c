@@ -30,6 +30,7 @@
 #include <umpnpmgr/pnpsetup.h>
 #define WIDL_using_Windows_System_Profile
 #include <windows.system.profile.h>
+#include <libernt/brand.h>
 
 #define NDEBUG
 #include <debug.h>
@@ -62,7 +63,7 @@ FatalError(char *pszFmt,...)
     strcat(szBuffer, "\nRebooting now!");
     MessageBoxA(NULL,
                 szBuffer,
-                "LiberNT Setup",
+                OS_BRAND_NAME " Setup",
                 MB_OK);
 }
 
@@ -1200,7 +1201,7 @@ InstallPrinters(VOID)
     if (pPrintUIEntryW != NULL)
     {
         pPrintUIEntryW(NULL, NULL,
-                       L"/if /q /b \"LiberNT Print to File\" /f lntprint.inf /r FILE: /m \"LiberNT Print to File\"",
+                       L"/if /q /b \"" OS_BRAND_NAME_W L" Print to File\" /f lntprint.inf /r FILE: /m \"" OS_BRAND_NAME_W L" Print to File\"",
                        SW_HIDE);
     }
 
@@ -1588,7 +1589,7 @@ error:
     MessageBoxW(
         NULL,
         L"Failed to load LiveCD! You can shutdown your computer, or press ENTER to reboot.",
-        L"LiberNT LiveCD",
+        OS_BRAND_NAME_W L" LiveCD",
         MB_OK);
     if (!pSetupEnablePrivilege(SE_SHUTDOWN_NAME, TRUE))
         DPRINT1("pSetupEnablePrivilege(SE_SHUTDOWN_NAME) failed (Error %lu)\n", GetLastError());

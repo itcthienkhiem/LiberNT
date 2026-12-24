@@ -8,6 +8,7 @@
 #pragma once
 
 #include "update.h"
+#include <libernt/brand.h>
 
 #define HOST_STAGE_DIRECTORY    L"$LiberNT.~BT"
 #define HOST_STAGE_IMAGE        L"LiberNT.iso"
@@ -17,10 +18,10 @@
 #define HOST_SETUP_MANAGER      HOST_SETUP_STORE_DIR L"\\bootmgfw.efi"
 #define HOST_SETUP_LOADER       HOST_SETUP_STORE_DIR L"\\winload.efi"
 #define HOST_SETUP_STORE        HOST_SETUP_STORE_DIR L"\\BCD"
-#define HOST_SETUP_DESCRIPTION  L"LiberNT Setup"
+#define HOST_SETUP_DESCRIPTION  OS_BRAND_NAME_W L" Setup"
 #define HOST_LIBERNT_MANAGER    L"\\EFI\\LiberNT\\Boot\\bootmgfw.efi"
 #define HOST_LIBERNT_STORE      L"\\EFI\\LiberNT\\Boot\\BCD"
-#define HOST_LIBERNT_DESCRIPTION L"LiberNT Boot Manager"
+#define HOST_LIBERNT_DESCRIPTION OS_BRAND_NAME_W L" Boot Manager"
 #define HOST_WINDOWS_MANAGER    L"\\EFI\\Microsoft\\Boot\\bootmgfw.efi"
 #define HOST_IMAGE_PATH         L"\\" HOST_STAGE_DIRECTORY L"\\" HOST_STAGE_IMAGE
 #define HOST_SHA256_CHARS       65

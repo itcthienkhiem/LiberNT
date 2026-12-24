@@ -503,10 +503,11 @@ private:
 
     void UpdateIcons()
     {
-        HICON Small = CreateGlyphIcon(L"calculator_20_regular", GetSystemMetricsForDpi(SM_CXSMICON, m_Theme.Dpi()),
-                                      m_Theme.Colors().Accent);
-        HICON Big = CreateGlyphIcon(L"calculator_24_regular", GetSystemMetricsForDpi(SM_CXICON, m_Theme.Dpi()),
-                                    m_Theme.Colors().Accent);
+        HMODULE Module = GetModuleHandleW(NULL);
+        int SmallSize = GetSystemMetricsForDpi(SM_CXSMICON, m_Theme.Dpi());
+        int BigSize = GetSystemMetricsForDpi(SM_CXICON, m_Theme.Dpi());
+        HICON Small = (HICON)LoadImageW(Module, MAKEINTRESOURCEW(IDI_CALC), IMAGE_ICON, SmallSize, SmallSize, 0);
+        HICON Big = (HICON)LoadImageW(Module, MAKEINTRESOURCEW(IDI_CALC), IMAGE_ICON, BigSize, BigSize, 0);
 
         SendMessageW(m_hwnd, WM_SETICON, ICON_SMALL, (LPARAM)Small);
         SendMessageW(m_hwnd, WM_SETICON, ICON_BIG, (LPARAM)Big);

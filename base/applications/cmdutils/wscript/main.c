@@ -62,6 +62,7 @@ static HRESULT query_interface(REFIID,void**);
 
 #ifdef __LIBERNT__
 #include <commctrl.h>
+#include <libernt/brand.h>
 
 PCWSTR g_force_engine = NULL;
 
@@ -407,7 +408,7 @@ void schedule_timeout(LONG seconds)
 static void print_banner(void)
 {
 #ifdef __LIBERNT__
-    const WCHAR *header = L"LiberNT Script Host";
+    const WCHAR *header = OS_BRAND_NAME_W L" Script Host";
 #else
     const char * (CDECL *wine_get_version)(void);
     WCHAR header[64];

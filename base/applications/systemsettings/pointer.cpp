@@ -7,6 +7,7 @@
 
 #define OEMRESOURCE
 #include "settings.h"
+#include <libernt/brand.h>
 
 #define CURSORS_KEY L"Control Panel\\Cursors"
 #define ACCESSIBILITY_KEY L"Software\\Microsoft\\Accessibility"
@@ -432,7 +433,8 @@ CurrentPointerSize()
 bool
 ApplyPointer(PointerStyle style, COLORREF color, int size)
 {
-    static const LPCWSTR Schemes[] = { L"LiberNT Default", L"LiberNT Black", L"LiberNT Inverted", L"LiberNT Default" };
+    static const LPCWSTR Schemes[] = { OS_BRAND_NAME_W L" Default", OS_BRAND_NAME_W L" Black", OS_BRAND_NAME_W L" Inverted",
+                                         OS_BRAND_NAME_W L" Default" };
     bool generate, ok = true;
     std::wstring directory;
     HMODULE user32 = GetModuleHandleW(L"user32.dll");

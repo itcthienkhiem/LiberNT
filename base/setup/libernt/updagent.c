@@ -17,6 +17,7 @@
 
 #include "resource.h"
 #include "update.h"
+#include <libernt/brand.h>
 
 #define NDEBUG
 #include <debug.h>
@@ -55,7 +56,7 @@
 #define PM_COMPLETE_DONE        (WM_APP + 8)
 #define UPDATE_NOTES_MAX        (64 * 1024)
 #define UPDATE_RESPONSE_MAX     (256 * 1024)
-#define UPDATE_DESCRIPTION      L"LiberNT Setup"
+#define UPDATE_DESCRIPTION      OS_BRAND_NAME_W L" Setup"
 
 typedef enum _UPDATE_PAGE
 {

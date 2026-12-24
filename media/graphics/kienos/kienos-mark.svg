@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="320" viewBox="0 0 392 320" role="img">
+  <title>KienOS mark</title>
+  <defs>
+    <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="36" y1="0" x2="96" y2="320"><stop stop-color="#22D3EE"/><stop offset="1" stop-color="#2962FF"/></linearGradient>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="146" y1="180" x2="380" y2="0"><stop stop-color="#7C3AED"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="226" y1="160" x2="392" y2="320"><stop stop-color="#EC4899"/><stop offset="1" stop-color="#FF7A45"/></linearGradient>
+    <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="116" y1="212" x2="212" y2="308"><stop stop-color="#FFC93C"/><stop offset="1" stop-color="#FF7A45"/></linearGradient>
+  </defs>
+  <g>
+    <polygon fill="url(#g0)" points="36,0 132,0 96,320 0,320"/>
+    <polygon fill="url(#g1)" points="146,156 258,0 380,0 210,196"/>
+    <polygon fill="url(#g2)" points="226,212 296,132 392,320 280,320"/>
+    <polygon fill="url(#g3)" points="116,260 164,212 212,260 164,308"/>
+  </g>
+</svg>

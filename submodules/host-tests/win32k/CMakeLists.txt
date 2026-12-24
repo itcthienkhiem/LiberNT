@@ -8,6 +8,7 @@ host_c_test(NAME win32k.desktop_open_trace SOURCE t_desktop_open_trace.c COMPONE
 host_c_test(NAME win32k.display_settings_type SOURCE t_display_settings_type.c COMPONENT win32k)
 host_c_test(NAME win32k.change_display_settings_partial SOURCE t_change_display_settings_partial.c COMPONENT win32k)
 host_c_test(NAME win32k.boot_display_window SOURCE t_boot_display_window.c COMPONENT win32k)
+host_c_test(NAME win32k.boot_screen_desktop SOURCE t_boot_screen_desktop.c COMPONENT win32k)
 host_c_test(NAME win32k.region_count SOURCE t_region_count.c COMPONENT win32k)
 host_c_test(NAME win32k.debug_channels SOURCE t_debug_channels.c COMPONENT win32k
     OPTIONS -fsanitize=pointer-overflow -fno-sanitize-recover=pointer-overflow

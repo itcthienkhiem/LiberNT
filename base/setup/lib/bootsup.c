@@ -25,6 +25,7 @@ extern BOOLEAN IsUnattendedSetup; // HACK
 #include "bootsup.h"
 #include "bcdpart.h"
 #include "efiboot.h"
+#include <libernt/brand.h>
 
 #define NDEBUG
 #include <debug.h>
@@ -234,7 +235,7 @@ InstallMbrBootCodeToDisk(
 #define EFI_LOAD_OPTION_MAX             4096
 #define EFI_BOOT_ORDER_MAX              512
 #define EFI_BOOT_OPTION_SEARCH_MAX      0x1000
-#define EFI_BOOT_MANAGER_DESCRIPTION    L"LiberNT Boot Manager"
+#define EFI_BOOT_MANAGER_DESCRIPTION    OS_BRAND_NAME_W L" Boot Manager"
 #define EFI_WINDOWS_BOOT_MANAGER_FILE   L"\\EFI\\Microsoft\\Boot\\bootmgfw.efi"
 #define EFI_HOST_SETUP_DIRECTORY        L"EFI\\LiberNT\\Setup"
 #define EFI_HOST_SETUP_MANAGER_FILE     L"\\EFI\\LiberNT\\Setup\\bootmgfw.efi"

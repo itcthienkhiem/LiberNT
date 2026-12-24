@@ -7,6 +7,7 @@
 
 #include <windows.h>
 #include <wchar.h>
+#include <libernt/brand.h>
 
 BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, void *reserved)
 {
@@ -25,8 +26,8 @@ static BOOL format_branding(const WCHAR *format, const WCHAR *product, WCHAR *ou
     {
         { L"%WINDOWS_LONG%", product },
         { L"%WINDOWS_PRODUCT%", product },
-        { L"%WINDOWS_SHORT%", L"LiberNT" },
-        { L"%WINDOWS_GENERIC%", L"LiberNT" },
+        { L"%WINDOWS_SHORT%", OS_BRAND_NAME_W },
+        { L"%WINDOWS_GENERIC%", OS_BRAND_NAME_W },
     };
     SIZE_T written = 0;
 
@@ -99,7 +100,7 @@ WCHAR *WINAPI BrandingFormatString(const WCHAR *format)
         return NULL;
 
     name = get_product_name();
-    product = name ? name : L"LiberNT";
+    product = name ? name : OS_BRAND_NAME_W;
     if (format_branding(format, product, NULL, &count))
     {
         result = GlobalAlloc(GMEM_FIXED, count * sizeof(*result));

@@ -7,6 +7,8 @@
 
 #include <bl.h>
 #include <gui.h>
+#include <libernt/bootmark.h>
+#include <libernt/brand.h>
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include "bootui_font.h"
@@ -17,6 +19,7 @@
 #define BOOTUI_MUTED 0x9EABC3
 #define BOOTUI_ACCENT 0x7AAAF0
 #define BOOTUI_PANEL 0x101A2B
+#define BOOTUI_GLASS 0x8E939F
 #define BOOTUI_GLYPH_ARENA (512 * 1024)
 #define BOOTUI_PANE_GAP 24
 #define BOOTUI_PANE_PADDING 20
@@ -39,6 +42,7 @@ static CHAR BootUiProgressText[260];
 static MACH_POINTER_STATE BootUiPointer;
 static BOOLEAN BootUiPointerVisible;
 static BOOLEAN BootUiTabletMode;
+static BOOLEAN BootUiFirmwareLogo;
 static BOOTUI_GLYPH BootUiGlyphs[8][256];
 static ULONG BootUiGlyphSizes[RTL_NUMBER_OF(BootUiGlyphs)];
 static PUCHAR BootUiGlyphPixels;
@@ -151,7 +155,10 @@ BootUiBackground(ULONG Height)
     LONG Row, Bottom = min((LONG)min(Height, BootUiHeight), BootUiClipBottom);
     if (!BootUiPixels)
         return;
-    for (Row = BootUiClipTop; Row < Bottom; ++Row)
+    if (!BootUiFirmwareLogo)
+        GuiDrawBackdrop(BootUiPixels, BootUiWidth, BootUiHeight,
+                        BootUiClipLeft, BootUiClipTop, BootUiClipRight, max(Bottom, 0));
+    for (Row = BootUiClipTop; BootUiFirmwareLogo && Row < Bottom; ++Row)
         RtlZeroMemory(&BootUiPixels[Row * BootUiWidth + BootUiClipLeft],
                       (BootUiClipRight - BootUiClipLeft) * sizeof(ULONG));
     BootUiDrawErrors(min(Height, BootUiHeight));
@@ -353,17 +360,40 @@ BootUiLogo(ULONG Left, ULONG Top, ULONG Scale)
 }
 
 static VOID
-BootUiBrand(VOID)
+BootUiBrandAt(ULONG Top)
 {
     ULONG Scale = BootUiHeight < 600 ? 2 : 1;
     ULONG Width = 48 / Scale, Height = 42 / Scale;
     ULONG Size = BootUiHeight < 600 ? 20 : 26;
-    ULONG TextWidth = BootUiTextWidth("LiberNT", Size, MAXULONG);
+    ULONG TextWidth = BootUiTextWidth(OS_BRAND_NAME, Size, MAXULONG);
     ULONG Left = (BootUiWidth - Width - 14 - TextWidth) / 2;
-    ULONG Top = BootUiHeight < 600 ? 12 : 28;
     BootUiLogo(Left, Top, Scale);
     BootUiText(Left + Width + 14, Top + (Height - min(Height, Size)) / 2 - 1,
-               "LiberNT", Size, BOOTUI_TEXT, TextWidth, MAXULONG);
+               OS_BRAND_NAME, Size, BOOTUI_TEXT, TextWidth, MAXULONG);
+}
+
+static VOID
+BootUiBrand(VOID)
+{
+    BootUiBrandAt(BootUiHeight < 600 ? 12 : 28);
+}
+
+static VOID
+BootUiGlassMark(VOID)
+{
+    ULONG Width = 128, Height = BootMarkHeight(Width), Left, Top;
+    ULONG X = (BootUiWidth - Width) / 2, Y = (BootUiHeight - Height) / 2;
+
+    for (Top = 0; Top < Height; ++Top)
+    {
+        for (Left = 0; Left < Width; ++Left)
+        {
+            ULONG Coverage = BootMarkCoverage(Width, Left, Top);
+
+            if (Coverage)
+                BootUiPixel(X + Left, Y + Top, BOOTUI_GLASS, 64 * Coverage / 255);
+        }
+    }
 }
 
 static VOID
@@ -405,6 +435,7 @@ BootUiInitialize(VOID)
         BootUiUnInitialize();
         return FALSE;
     }
+    BootUiFirmwareLogo = GuiHasFirmwareLogo();
     BootUiSetClip(0, 0, BootUiWidth, BootUiHeight);
     FbConsGetCellSize(&BootUiCellWidth, &BootUiCellHeight);
     BootUiFontSize = max(16, min(32, BootUiHeight / 38));
@@ -1071,6 +1102,14 @@ BootUiDrawCountdown(LONG TimeOut)
 {
     CHAR Text[80];
     ULONG Size = max(14, BootUiFontSize - 3);
+    if (!BootUiFirmwareLogo)
+    {
+        BootUiSetClip(0, 0, BootUiWidth, BootUiHeight - 100 - Size / 4);
+        BootUiBackground(BootUiHeight);
+        BootUiBrandAt(BootUiHeight * 8 / 100);
+        BootUiGlassMark();
+        BootUiPresent();
+    }
     BootUiCountdownClip(Size);
     BootUiBackground(BootUiHeight);
     RtlStringCbPrintfA(Text, sizeof(Text), "Starting in %ld %s", TimeOut,

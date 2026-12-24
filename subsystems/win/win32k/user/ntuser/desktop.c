@@ -11,6 +11,7 @@
 #include <win32k.h>
 #include <libernt/buildstamp.h>
 #include <ndk/inbvfuncs.h>
+#include <libernt/brand.h>
 DBG_DEFAULT_CHANNEL(UserDesktop);
 
 
@@ -504,7 +505,7 @@ IntQueryNetworkAssistanceKey(OUT PWSTR pwszText,
 #define LIBERNT_BUILD_FLAVOUR L"release"
 #endif
 
-#define LIBERNT_BUILD_HEADING L"LiberNT " LIBERNT_BUILD_FLAVOUR L" build"
+#define LIBERNT_BUILD_HEADING OS_BRAND_NAME_W L" " LIBERNT_BUILD_FLAVOUR L" build"
 
 static NTSTATUS
 GetSystemVersionString(OUT PWSTR pwszzVersion,
@@ -1818,6 +1819,9 @@ co_IntShowDesktop(PDESKTOP Desktop, ULONG Width, ULONG Height, BOOL bRedraw)
 
     if (!bRedraw)
         flags |= SWP_NOREDRAW;
+
+    if (!InbvCheckDisplayOwnership())
+        SpiSetBootScreenWallpaper();
 
     co_WinPosSetWindowPos(pwnd, NULL, gpsi->aiSysMet[SM_XVIRTUALSCREEN], gpsi->aiSysMet[SM_YVIRTUALSCREEN],
                           Width, Height, flags);

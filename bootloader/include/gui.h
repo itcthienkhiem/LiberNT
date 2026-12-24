@@ -222,6 +222,19 @@ VOID
 GuiShowFirmwareLogo(VOID);
 
 BOOLEAN
+GuiHasFirmwareLogo(VOID);
+
+VOID
+GuiDrawBackdrop(
+    _Inout_ PULONG Pixels,
+    _In_ ULONG ScreenWidth,
+    _In_ ULONG ScreenHeight,
+    _In_ ULONG Left,
+    _In_ ULONG Top,
+    _In_ ULONG Right,
+    _In_ ULONG Bottom);
+
+BOOLEAN
 UiDisplayMenu(
     IN PCSTR MenuHeader,
     IN PCSTR MenuFooter OPTIONAL,

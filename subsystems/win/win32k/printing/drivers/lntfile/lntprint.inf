@@ -13,7 +13,7 @@ DriverVer = 12/08/2026,1.0.0.0
 %LiberNT% = LiberNT
 
 [LiberNT]
-"LiberNT Print to File" = LNTFILE
+"KienOS Print to File" = LNTFILE
 
 [LNTFILE]
 CopyFiles       = LNTFILE_Files
@@ -38,4 +38,4 @@ lntfileui.dll = 1
 
 [Strings]
 LiberNT  = "LiberNT"
-DiskName = "LiberNT Printer Driver Files"
+DiskName = "KienOS Printer Driver Files"

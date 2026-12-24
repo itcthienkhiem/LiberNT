@@ -59,6 +59,16 @@ function(add_message_headers _type)
         if(TARGET ${CMAKE_MC_COMPILER})
             list(APPEND _mc_depends ${CMAKE_MC_COMPILER})
         endif()
+        if(RCDEPS_PYTHON_EXECUTABLE)
+            set(_branded_file ${CMAKE_CURRENT_BINARY_DIR}/branded/${_file})
+            get_filename_component(_branded_dir ${_branded_file} DIRECTORY)
+            file(MAKE_DIRECTORY ${_branded_dir})
+            add_custom_command(
+                OUTPUT ${_branded_file}
+                COMMAND ${RCDEPS_PYTHON_EXECUTABLE} ${REACTOS_SOURCE_DIR}/sdk/tools/rcbrand.py --mc ${_source_file} ${_branded_file}
+                DEPENDS ${_source_file} ${REACTOS_SOURCE_DIR}/sdk/tools/rcbrand.py ${REACTOS_SOURCE_DIR}/sdk/include/libernt/brand.h)
+            set(_source_file ${_branded_file})
+        endif()
         utf16le_convert(${_source_file} ${_converted_file} nobom)
         add_custom_command(
             OUTPUT ${_header_dir}/${_file_name}.h ${CMAKE_CURRENT_BINARY_DIR}/${_file_name}.rc

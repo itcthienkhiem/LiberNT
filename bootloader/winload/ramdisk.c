@@ -9,6 +9,7 @@
 #include <ramdisk.h>
 #include <libwim/wimboot.h>
 #include <ntfsbl.h>
+#include <libernt/brand.h>
 
 #define RD_SECTOR_SIZE        512
 #define RD_MAX_SIZE           0xFFFFF000ULL
@@ -829,7 +830,7 @@ RdBuildWimVolume(
     if (!NT_SUCCESS(NtfsBlFormatMemory(RdBase + RD_VOLUME_START,
                                        VolumeBytes,
                                        (ULONG)(RD_VOLUME_START / RD_SECTOR_SIZE),
-                                       L"LiberNT")) ||
+                                       OS_BRAND_NAME_W)) ||
         !RdMountNtfs(RdBase, RD_VOLUME_START, VolumeBytes))
     {
         goto Done;

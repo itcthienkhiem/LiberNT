@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <wchar.h>
+#include <libernt/brand.h>
 
 #define WIN32_NO_STATUS
 #include <windef.h>
@@ -272,7 +273,7 @@ GetDriverKeyString(
 static VOID
 PrintHeader(VOID)
 {
-    ConPuts(StdOut, L"LiberNT PnP Utility\n\n");
+    ConPuts(StdOut, OS_BRAND_NAME_W L" PnP Utility\n\n");
 }
 
 static BOOL

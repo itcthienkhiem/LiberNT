@@ -16,6 +16,9 @@
 #define VER_INTERNALNAME_STR     "ntdll.dll"
 #define VER_ORIGINALFILENAME_STR "ntdll.dll"
 #define VER_LANGNEUTRAL
+/* hostcheck.c looks for this name in every program, the split keeps rcbrand.py from changing it */
+#undef VER_PRODUCTNAME_STR
+#define VER_PRODUCTNAME_STR      "Liber" "NT Operating System"
 #include "common.ver"
 
 /* NT Status Codes */

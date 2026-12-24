@@ -9,6 +9,7 @@
 #include <ntfsbl.h>
 #include <sha256.h>
 #include <libwim/wimboot.h>
+#include <libernt/brand.h>
 
 #define ISO_BLOCK_SIZE        2048
 #define ISO_DESCRIPTOR_BLOCK  16
@@ -1615,7 +1616,7 @@ OslUndoInstall(
 
     FwPrint(L"INSTALL: the update did not finish; restoring the %lu files it changed.\r\n", Install->Backups.Count);
     Install->Stage = "rollback";
-    Install->Activity = L"Restoring the previous LiberNT";
+    Install->Activity = L"Restoring the previous " OS_BRAND_NAME_W;
     Install->TotalBytes = Install->Backups.Count;
     OslRestoreFiles(Install);
 
@@ -1820,7 +1821,7 @@ OslVerifyImage(
         if (Percent != Shown)
         {
             Shown = Percent;
-            FwPrint(L"\rChecking the LiberNT update... %lu%%", Percent);
+            FwPrint(L"\rChecking the " OS_BRAND_NAME_W L" update... %lu%%", Percent);
         }
     }
     BlSha256Final(&Context, Digest);
@@ -1877,7 +1878,7 @@ OslInstallOpenedImage(
 
     if (!OslIndexImage(Install))
     {
-        FwPrint(L"INSTALL: %hs is not a LiberNT image; starting the installed system.\r\n", ImagePath);
+        FwPrint(L"INSTALL: %hs is not a " OS_BRAND_NAME_W L" image; starting the installed system.\r\n", ImagePath);
         OslFail(Install, "image", STATUS_FILE_CORRUPT_ERROR);
         return;
     }
@@ -2034,7 +2035,7 @@ OslInstallImage(
     if (Name)
         RtlStringCbCopyNA(Install->StageRoot, sizeof(Install->StageRoot), ImagePath, Name + 1 - ImagePath);
     Install->Percent = MAXULONG;
-    Install->Activity = L"Installing LiberNT";
+    Install->Activity = L"Installing " OS_BRAND_NAME_W;
     Install->Buffer = FwAllocatePages(OSL_INSTALL_CHUNK);
 
     Status = NtfsBlMount(OsDevice);

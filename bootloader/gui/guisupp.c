@@ -8,6 +8,7 @@
 #include <bl.h>
 #include <gui.h>
 #include <drivers/acpi/acpi.h>
+#include <libernt/bootbackdrop.h>
 
 #define GUI_MESSAGE_CHARS     512
 #define GUI_PROGRESS_FULL     100
@@ -220,6 +221,38 @@ GuiFindBgrt(VOID)
     return NULL;
 }
 
+BOOLEAN
+GuiHasFirmwareLogo(VOID)
+{
+    return GuiFindBgrt() != NULL;
+}
+
+VOID
+GuiDrawBackdrop(
+    _Inout_ PULONG Pixels,
+    _In_ ULONG ScreenWidth,
+    _In_ ULONG ScreenHeight,
+    _In_ ULONG Left,
+    _In_ ULONG Top,
+    _In_ ULONG Right,
+    _In_ ULONG Bottom)
+{
+    BOOT_BACKDROP_ROW Row;
+    ULONG Color[3], X, Y;
+
+    for (Y = Top; Y < min(Bottom, ScreenHeight); Y++)
+    {
+        BootBackdropRow(Y, ScreenHeight, &Row);
+        for (X = Left; X < min(Right, ScreenWidth); X++)
+        {
+            BootBackdropShade(&Row, X, ScreenWidth, Color);
+            Pixels[(SIZE_T)Y * ScreenWidth + X] = (BootBackdropByte(Color[0], X, Y) << 16) |
+                                                  (BootBackdropByte(Color[1], X, Y) << 8) |
+                                                  BootBackdropByte(Color[2], X, Y);
+        }
+    }
+}
+
 static
 VOID
 GuiDrawBgrt(
@@ -289,8 +322,15 @@ GuiShowFirmwareLogo(VOID)
     if (!Pixels)
         return;
 
-    RtlZeroMemory(Pixels, Size);
-    GuiDrawBgrt(Pixels, Width, Height);
+    if (GuiHasFirmwareLogo())
+    {
+        RtlZeroMemory(Pixels, Size);
+        GuiDrawBgrt(Pixels, Width, Height);
+    }
+    else
+    {
+        GuiDrawBackdrop(Pixels, Width, Height, 0, 0, Width, Height);
+    }
     VidFbPresent(Pixels, 0, 0, Width, Height);
     FwFreePages(Pixels, Size);
 }
