@@ -33,6 +33,10 @@ classic Control Panel items whose existing icon resources they replace.
 | User Accounts | `usrmgr.cpl,-40` |
 | WineD3D Options | `wined3dcfg.cpl,-1` |
 
+The Control Panel now shows Papirus icons (`media/graphics/user-folders`). The
+script here writes only the resources still listed in its `TARGETS`; the other
+artwork is kept unused.
+
 Display keeps the primary `desk.cpl` icon resource. Personalization uses the
 existing secondary resource so both entries can show their matching artwork.
 Network Connections is the network item.

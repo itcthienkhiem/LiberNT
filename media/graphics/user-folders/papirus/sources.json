@@ -862,5 +862,2003 @@
   "size": "64x64",
   "file": "64x64/apps/tux.svg",
   "sha256": "9ee88d4e1802e4d4bc44c05fbec37494120307e9bac8ee8c957bdb621459c1dc"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "16x16",
+  "file": "16x16/apps/accessories-calculator.svg",
+  "sha256": "2a90847ef658bae88f876074bb3d0d695f2c80f0482325aac1257a373ef4ccb2"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "22x22",
+  "file": "22x22/apps/accessories-calculator.svg",
+  "sha256": "8aeecb2c2140588350979a7e6da79e56ba7a06c6c60acf5eb1fd741d3d195e6c"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "24x24",
+  "file": "24x24/apps/accessories-calculator.svg",
+  "sha256": "ffe9b8715c6d5ad6b2ef948121fe5ea45cff3d43c858fc17c7ac4f1f7cbc6935"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "32x32",
+  "file": "32x32/apps/accessories-calculator.svg",
+  "sha256": "68c7fc39b4900bafe458a216504553e5f25f625ae912aa425dbfcd38148fa564"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "48x48",
+  "file": "48x48/apps/accessories-calculator.svg",
+  "sha256": "750967b927aa6cf504b2f21c73e4f72ab068992f46dc39a7551e37b414eb7601"
+ },
+ {
+  "name": "accessories-calculator",
+  "size": "64x64",
+  "file": "64x64/apps/accessories-calculator.svg",
+  "sha256": "862d790b7742cb4b1b46ae10e74b9e974be1086d40926e8fefd18739af1910fe"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "16x16",
+  "file": "16x16/apps/accessories-character-map.svg",
+  "sha256": "71de0b4c1fb8bb789d0565f528e2e79fff1a2b7bcc582692232767de9060f974"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "22x22",
+  "file": "22x22/apps/accessories-character-map.svg",
+  "sha256": "65ba7302b7e4289f09c12133225a1ec8e1be9cb6f17c5174ccc6826d74955823"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "24x24",
+  "file": "24x24/apps/accessories-character-map.svg",
+  "sha256": "aba275dba92845cfd28c26db89815d953b0e2a5a3dcf4461da37f37048e74221"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "32x32",
+  "file": "32x32/apps/accessories-character-map.svg",
+  "sha256": "c0f5639320721011495e0c408bdb926749df6bd1171e836c8a660f1278b73306"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "48x48",
+  "file": "48x48/apps/accessories-character-map.svg",
+  "sha256": "b0050aeded9d72dce7f0a0979c1d257553350b21a183de10a85329ff931236e6"
+ },
+ {
+  "name": "accessories-character-map",
+  "size": "64x64",
+  "file": "64x64/apps/accessories-character-map.svg",
+  "sha256": "b7be1eb2c49366376f8ba506d72659dca07c4c6f341c1bca30ae892ba097c8e2"
+ },
+ {
+  "name": "bleachbit",
+  "size": "16x16",
+  "file": "16x16/apps/computerjanitor.svg",
+  "sha256": "e6867e6fa5957d2b142657a8ac099b62e75886b860afadf1ffe662692cf6f8ac"
+ },
+ {
+  "name": "bleachbit",
+  "size": "22x22",
+  "file": "22x22/apps/computerjanitor.svg",
+  "sha256": "a73eea8761a9b235a4e921cae890c12e0b20918fcbfe10d81b49eec79d61128f"
+ },
+ {
+  "name": "bleachbit",
+  "size": "24x24",
+  "file": "24x24/apps/computerjanitor.svg",
+  "sha256": "30d411a5754155552e972882e317ab17867f1c649173dd5e9c98d5fd73625c1b"
+ },
+ {
+  "name": "bleachbit",
+  "size": "32x32",
+  "file": "32x32/apps/computerjanitor.svg",
+  "sha256": "caef819b2197e0274bf27b1e88d8d6b2195476ac34ceb203461b61adf11f7a70"
+ },
+ {
+  "name": "bleachbit",
+  "size": "48x48",
+  "file": "48x48/apps/computerjanitor.svg",
+  "sha256": "fb6309a814cbb4cad709324891a8511645c5266bf01d2e79e77ec8d0e5d7709b"
+ },
+ {
+  "name": "bleachbit",
+  "size": "64x64",
+  "file": "64x64/apps/computerjanitor.svg",
+  "sha256": "7f7f6423f5ccb78119c75b1d2bf94f389bdf531a6f58b7601757097cdafe99d2"
+ },
+ {
+  "name": "preferences-system",
+  "size": "16x16",
+  "file": "16x16/apps/utilities-tweak-tool.svg",
+  "sha256": "3abeb228f715b88a452463f7c07a0d22ce3c0b9f87c03215d313b9460db75543"
+ },
+ {
+  "name": "preferences-system",
+  "size": "22x22",
+  "file": "22x22/apps/utilities-tweak-tool.svg",
+  "sha256": "32dd1ac11532385c76c89b52ef65f1a797279a8ad8b4ae1bb530b378dcff03af"
+ },
+ {
+  "name": "preferences-system",
+  "size": "24x24",
+  "file": "24x24/apps/utilities-tweak-tool.svg",
+  "sha256": "ad244b09a71cdf9cd52d6cef003da5801f4230ccd21410259e0fa011cfc45ada"
+ },
+ {
+  "name": "preferences-system",
+  "size": "32x32",
+  "file": "32x32/apps/utilities-tweak-tool.svg",
+  "sha256": "41fe58a3128357e705977c8e2ebe08ff56d2f3f080afaaa766db98686ef45486"
+ },
+ {
+  "name": "preferences-system",
+  "size": "48x48",
+  "file": "48x48/apps/utilities-tweak-tool.svg",
+  "sha256": "ba36e101ac275e34a3559a05749cf66bf185ea20431065ef722c18ba5c680da8"
+ },
+ {
+  "name": "preferences-system",
+  "size": "64x64",
+  "file": "64x64/apps/utilities-tweak-tool.svg",
+  "sha256": "a49f72015d80f24e93973dadd413a66e91728bea86af0867f0872625af5fea53"
+ },
+ {
+  "name": "cpu-x",
+  "size": "16x16",
+  "file": "16x16/apps/cpu-x.svg",
+  "sha256": "923f5afac3e4c754b44c00267104290e1e5a2569fddee5a19d745830fce719a9"
+ },
+ {
+  "name": "cpu-x",
+  "size": "22x22",
+  "file": "22x22/apps/cpu-x.svg",
+  "sha256": "59981d55f6695a56c128141be695fb830b8e7863630f3b633a33115ee38cbdb9"
+ },
+ {
+  "name": "cpu-x",
+  "size": "24x24",
+  "file": "24x24/apps/cpu-x.svg",
+  "sha256": "40a68b7d92d92a4777f1eb79b22a9b9e49802f0379b48c9f529d6efbbb6cca44"
+ },
+ {
+  "name": "cpu-x",
+  "size": "32x32",
+  "file": "32x32/apps/cpu-x.svg",
+  "sha256": "3e74784ebff98d9c2a86202e3e9af76b770dab37a6e413f83c286f9d89bbec10"
+ },
+ {
+  "name": "cpu-x",
+  "size": "48x48",
+  "file": "48x48/apps/cpu-x.svg",
+  "sha256": "462b83c66b07c9d3c298635650a71d515fff8a8d68899dc385ce06b3bfe36aa2"
+ },
+ {
+  "name": "cpu-x",
+  "size": "64x64",
+  "file": "64x64/apps/cpu-x.svg",
+  "sha256": "260a55d89792da67f48f0a24be6dfd3e3816a4bce8e841abcfa80b40c1e644bb"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-font.svg",
+  "sha256": "49d7561ff9f62d4afeabec364cc829e6898b13746facc872a2b2989a54d86eca"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-font.svg",
+  "sha256": "ee65a206d413d159f3369b2de98850bcaeaa3f3bad90a8a8a05a65803754d3d7"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-font.svg",
+  "sha256": "2883f43c455be663662c1fd1964c1aa073b07cbfa65ed4edec19c8b59213c312"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-font.svg",
+  "sha256": "8c37751d476eba7604b91fc323005088f0c106d7639301dde809ef3d84505957"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-font.svg",
+  "sha256": "6fc75f68396dd02065e9156353866f24497d1bd32a9d5223fac86408e1d0495c"
+ },
+ {
+  "name": "preferences-desktop-font",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-font.svg",
+  "sha256": "126519142bffa1eab2c0ceaad8fe2c86597df426288f84412d95818b518d9db8"
+ },
+ {
+  "name": "help-browser",
+  "size": "16x16",
+  "file": "16x16/apps/help-browser.svg",
+  "sha256": "6abd86cd0fffa757ab1939f92bd112cfc8a582f49a09dc2107f3ce4889ce69d2"
+ },
+ {
+  "name": "help-browser",
+  "size": "22x22",
+  "file": "22x22/apps/help-browser.svg",
+  "sha256": "a5ecc13771c1ca3a83829294d3b54a2a06f60261f8c57f7776d38e723e0552b0"
+ },
+ {
+  "name": "help-browser",
+  "size": "24x24",
+  "file": "24x24/apps/help-browser.svg",
+  "sha256": "bc38ef0b929a30e70a1e736d4111ad1a804dc6bfeb1e719b191915f7941c2f6f"
+ },
+ {
+  "name": "help-browser",
+  "size": "32x32",
+  "file": "32x32/apps/help-browser.svg",
+  "sha256": "9e10d21f7dfcb1ad9e1c39f630006059c09103c8a244669cb85b95e0ce5ed1e1"
+ },
+ {
+  "name": "help-browser",
+  "size": "48x48",
+  "file": "48x48/apps/help-browser.svg",
+  "sha256": "5998bd5b5921f016259f2697f711095e150f47ff026bc12475ee737c70ed4a9a"
+ },
+ {
+  "name": "help-browser",
+  "size": "64x64",
+  "file": "64x64/apps/help-browser.svg",
+  "sha256": "baf91d0abc44e18ae150880455eeb2f443734edb4ae6834167723e3fc96f679a"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "8fed65906545da277de5a94dee512a324b5017869b715ff96ee0758ac168e423"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "644c307320d43de03289e6360353be5fc88c4a3130ce6e398ab7b1a9203ac2ab"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "e4162bfcccbd6c02ea68cd2f4b02b85518e2536e650c8082f8db4ed97888aee5"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "7915d64f944302fcd79082a6411ab8fe957839dec1321e7b8f6f726fbae9498e"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "a133cb0e2dfeb736412e77fe81a3dc68fe77b727a0a9e8d58bd06a186ddd1e28"
+ },
+ {
+  "name": "preferences-desktop-keyboard-shortcuts",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-keyboard-shortcuts.svg",
+  "sha256": "4c0a296e612d194cb804e540d33e802700f977bd4a7cc0be16699b67c2722715"
+ },
+ {
+  "name": "kmag",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-search.svg",
+  "sha256": "d390da5590650325711f042a13f7136d6b6687cb6fb72c16b5a8decc0b40f9e5"
+ },
+ {
+  "name": "kmag",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-search.svg",
+  "sha256": "20aed8c3f7d984848cb487819b1f40e1d464f211115b7e71f45447a0378c457f"
+ },
+ {
+  "name": "kmag",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-search.svg",
+  "sha256": "8a6a5e4b3056965af10e04df9df98088e559f39ea13a628b76093601fb5c2aa6"
+ },
+ {
+  "name": "kmag",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-search.svg",
+  "sha256": "c4827b933df2670b6820e5ba6bb11d35d48d77d253f5001f058ff141cf9c0f5d"
+ },
+ {
+  "name": "kmag",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-search.svg",
+  "sha256": "fed2d1f49a4e0663c253e31c6820f6f2f6bc66beb3215b81eeed7cc036b9a86d"
+ },
+ {
+  "name": "kmag",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-search.svg",
+  "sha256": "46615974c866cb5183372d5b414acf24b85abc2a93284489b35f03fb9445af6a"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "16x16",
+  "file": "16x16/apps/applications-utilities.svg",
+  "sha256": "335d7564df2d21e482126d884cb2e839b7d43f6ccf8467f3f4be55989387aa94"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "22x22",
+  "file": "22x22/apps/applications-utilities.svg",
+  "sha256": "9d4c0d9c369e1b4b96880ca10c5d0d24f9e67172ed0c0e57a5db01d56b24f638"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "24x24",
+  "file": "24x24/apps/applications-utilities.svg",
+  "sha256": "3b3823e5077fa4cc2467b449556fdbb92a0018adba15888ff767ae7450d2fc46"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "32x32",
+  "file": "32x32/apps/applications-utilities.svg",
+  "sha256": "7329d76a82c4ca1d3349fc1d4314c33a2d0108318ef20b6d42853acb4151c512"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "48x48",
+  "file": "48x48/apps/applications-utilities.svg",
+  "sha256": "7115f4cab3239a583a5e1c023524ceeb1a0f77c8860fe0017bd500692879dda2"
+ },
+ {
+  "name": "applications-utilities",
+  "size": "64x64",
+  "file": "64x64/apps/applications-utilities.svg",
+  "sha256": "bec19360c471fc64f98512508a3a8ccccbe4cc46d9b7dd1cbd5e889714c6d494"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "16x16",
+  "file": "16x16/apps/gufw.svg",
+  "sha256": "d28a57bc8902ec849ed2e1ed82c64bc4af1bb2bf883fb18e77582db99d4b948a"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "22x22",
+  "file": "22x22/apps/gufw.svg",
+  "sha256": "bcc5185f33b5fd024dbbdc7401b641cd1c58abc07c1c2a276af366ae12b2007f"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "24x24",
+  "file": "24x24/apps/gufw.svg",
+  "sha256": "8b3cf1712c074732c5059d41c726bc4a9d816b0a557d08b31d8a8fb2781c9920"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "32x32",
+  "file": "32x32/apps/gufw.svg",
+  "sha256": "8cf732681e4617c3ca77bc5577ac4bc88cd48255719b87c47d4dc5179578878c"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "48x48",
+  "file": "48x48/apps/gufw.svg",
+  "sha256": "90e5a53536b3bcce31d30fc5abb2957e36119a3c68369a8fed2680feeb866240"
+ },
+ {
+  "name": "preferences-certificates",
+  "size": "64x64",
+  "file": "64x64/apps/gufw.svg",
+  "sha256": "ee21db98338e52acaadba224463fdce042b64e85f1d48f932a4442b98c755ffe"
+ },
+ {
+  "name": "disk-utility",
+  "size": "16x16",
+  "file": "16x16/apps/disk-utility.svg",
+  "sha256": "fbf2d5faf98c41fe9772a4cedb37792c9d9e1760d523bb40b31c9428aeb107fe"
+ },
+ {
+  "name": "disk-utility",
+  "size": "22x22",
+  "file": "22x22/apps/disk-utility.svg",
+  "sha256": "5f54a4c5076314fc1d022296c45eee30fe1dc20ea6509bab291fac71835e0831"
+ },
+ {
+  "name": "disk-utility",
+  "size": "24x24",
+  "file": "24x24/apps/disk-utility.svg",
+  "sha256": "fb3a9e78b616989f00dbedd978c68a8958598996ccf9b7a517b115591e3fa874"
+ },
+ {
+  "name": "disk-utility",
+  "size": "32x32",
+  "file": "32x32/apps/disk-utility.svg",
+  "sha256": "11bf761faf5b75825909a002d9d731ee82a70dd21eda3010b157ada890fbd72a"
+ },
+ {
+  "name": "disk-utility",
+  "size": "48x48",
+  "file": "48x48/apps/disk-utility.svg",
+  "sha256": "1333c6879af8fcc58becb9209189092642c97d75e5a8a3cf2f87ba5d0409877d"
+ },
+ {
+  "name": "disk-utility",
+  "size": "64x64",
+  "file": "64x64/apps/disk-utility.svg",
+  "sha256": "e98a67bf2f5cdee83f7c9c39d5cba2bea5eecec448f9ceef53344dbbcb301692"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "16x16",
+  "file": "16x16/apps/utilities-log-viewer.svg",
+  "sha256": "617ce020422eaf0f94bca11dd23a807f4a0738ec15ff27d907d6cc7feaf6ad54"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "22x22",
+  "file": "22x22/apps/utilities-log-viewer.svg",
+  "sha256": "2c8e29f4192bb87e995528683edf5e0dc46396d8e70020f294da2aa8f5f4b183"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "24x24",
+  "file": "24x24/apps/utilities-log-viewer.svg",
+  "sha256": "dd29c06196d39ae4951bba9cc99ab1896b577ee8b25db6633e852a81dbd82368"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "32x32",
+  "file": "32x32/apps/utilities-log-viewer.svg",
+  "sha256": "fe32ee439ea7ac1683b570bcb9f8dd706f0be81c36ebdbb3cc91e1189a32b28d"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "48x48",
+  "file": "48x48/apps/utilities-log-viewer.svg",
+  "sha256": "c9d934eab1b52167cf5bf2bc369adcf93eebf301a403f1fccf55d210addbeb4c"
+ },
+ {
+  "name": "utilities-log-viewer",
+  "size": "64x64",
+  "file": "64x64/apps/utilities-log-viewer.svg",
+  "sha256": "759ee3d2f675640eb04fdc344b1d8fc615226ee232d4e2009ca43610e6ae7d37"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-services.svg",
+  "sha256": "80a731153fa49463ec974780a4ac115671fb1b7587d89ccbbf67b9b267568db2"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-services.svg",
+  "sha256": "e474137b4bf9283b3a98fd2d45851bdaab6eaeb210d3e887f941b4b0bb1c4213"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-services.svg",
+  "sha256": "a4f80f72ed805821a10c5c7c346b395497a84f465acdabbf69000e9415ea5986"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-services.svg",
+  "sha256": "ddd86410eafb2292e93354a413cbddc80cba9b4b30420213abf1bf62feb6b326"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-services.svg",
+  "sha256": "56c1f1c104a61557104b659ac70cc1465d9606276bb435a7d5551b55ebb6c442"
+ },
+ {
+  "name": "preferences-system-services",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-services.svg",
+  "sha256": "f8e30ab89c9185811d0491f9048be05ffefc4e7fa67c7f65bedf4d5388ef222a"
+ },
+ {
+  "name": "text-html",
+  "size": "16x16",
+  "file": "16x16/mimetypes/application-x-mswinurl.svg",
+  "sha256": "b9321901706b20add7dbfb580edc98774d21ee4be5dccf2093fbc15d2a2e0499"
+ },
+ {
+  "name": "text-html",
+  "size": "22x22",
+  "file": "22x22/mimetypes/application-x-mswinurl.svg",
+  "sha256": "0e4056e797fc9d2de353116e39ae0cd6f4f1028978a726b7c77754f5eac8c2d3"
+ },
+ {
+  "name": "text-html",
+  "size": "24x24",
+  "file": "24x24/mimetypes/application-x-mswinurl.svg",
+  "sha256": "8484ec2cf023a0b477ff0ea0d2e499f6c93030a7c2184813b008bfcd991a96d4"
+ },
+ {
+  "name": "text-html",
+  "size": "32x32",
+  "file": "32x32/mimetypes/application-x-mswinurl.svg",
+  "sha256": "df63535ede2a2dfb5e7cac249f5e2664b03e3ae1fa47879abc0cf683c154f435"
+ },
+ {
+  "name": "text-html",
+  "size": "48x48",
+  "file": "48x48/mimetypes/application-x-mswinurl.svg",
+  "sha256": "ad018bf2146a1bc4b9781c54bd1c1c546f9d0f1973616ed2fa95289ca4e845c5"
+ },
+ {
+  "name": "text-html",
+  "size": "64x64",
+  "file": "64x64/mimetypes/application-x-mswinurl.svg",
+  "sha256": "2ee2e5967cd460985e63bb456c621972e3e123caf49fb5d3f3161442a1286bc6"
+ },
+ {
+  "name": "mypaint",
+  "size": "16x16",
+  "file": "16x16/apps/kipi-logo.svg",
+  "sha256": "c48b6aab13656b1ee17588de431b78b0c739eab580215d0251f416d0fa9d9924"
+ },
+ {
+  "name": "mypaint",
+  "size": "22x22",
+  "file": "22x22/apps/kipi-logo.svg",
+  "sha256": "f6d4ccd0e0d25f74ccc203560aa5f389f09a3714bbddd369e40e6935c07676f5"
+ },
+ {
+  "name": "mypaint",
+  "size": "24x24",
+  "file": "24x24/apps/kipi-logo.svg",
+  "sha256": "dde0e824d295fa84c98be891205b6ec61de6b611ef260764b7e0bc143016f530"
+ },
+ {
+  "name": "mypaint",
+  "size": "32x32",
+  "file": "32x32/apps/kipi-logo.svg",
+  "sha256": "a0e20cbf8b8d5e4614d63558b8f81c04aa44c9117e8f34b75481c5d0ffe599da"
+ },
+ {
+  "name": "mypaint",
+  "size": "48x48",
+  "file": "48x48/apps/kipi-logo.svg",
+  "sha256": "83e93d144bc33be8be5d032b0dbdaffdfc62aba959f258047b96fcc019935a4c"
+ },
+ {
+  "name": "mypaint",
+  "size": "64x64",
+  "file": "64x64/apps/kipi-logo.svg",
+  "sha256": "345def893024498684a4c73a2cf951865940d5b90796b7d7fd62c8b54402d0ec"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "deae66ed616602d28963f3de4f98eb6a6329e320cfa2183c6ccc2a7a8a4caf2c"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "6b4182b887c398ddc679402fde11b488fbdafe65d6b130831ef20d51b66f3123"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "f5f513ea65481476533803d768a787c38790d14a64501836fd87834af01f59d3"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "e1b6acdf21af846b6b686eac60355449055afdf12604f1f3aa0d2d527e8e1a65"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "83145292ade92758b687b2b46fbaace5b62e9d9e496fe979698790a113a5031c"
+ },
+ {
+  "name": "preferences-desktop-remote-desktop",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-remote-desktop.svg",
+  "sha256": "5e4dec80d90dea7a948d33bce8593ffe65e75729ce0ba59836e5ff2d4e316967"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "16x16",
+  "file": "16x16/apps/utilities-x-terminal.svg",
+  "sha256": "b3de527bacb91c4bd0acc796c519564a9549e10ed262c5f70805f771ee4883d6"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "22x22",
+  "file": "22x22/apps/utilities-x-terminal.svg",
+  "sha256": "460fb5e3f6282338a5291b8ff5214f1746e5ce71fa7cc91f70fb3fb19ddad7f2"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "24x24",
+  "file": "24x24/apps/utilities-x-terminal.svg",
+  "sha256": "2f742a78e03fe7a3c8c14e9e8206c926d562e9bf02730f37d780c5ed36bbb391"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "32x32",
+  "file": "32x32/apps/utilities-x-terminal.svg",
+  "sha256": "fedb25819bac2587d6de5e49e4ce1bdb6f572ee7340196e9a97064b2cfd460fb"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "48x48",
+  "file": "48x48/apps/utilities-x-terminal.svg",
+  "sha256": "7be30b1e7541e0c0d50d277517555eb711c640ea9a7d302dc4a44c2eb646a415"
+ },
+ {
+  "name": "utilities-x-terminal",
+  "size": "64x64",
+  "file": "64x64/apps/utilities-x-terminal.svg",
+  "sha256": "994aa7513d4a1140e47045b72e894cf92c013d5221ef33b780b703a76dff4fe9"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "16x16",
+  "file": "16x16/apps/accessories-text-editor.svg",
+  "sha256": "6162b9afdbeaeccbef221cbc0ab462a0b0329fd809b7607a3aaacdac3f75ac2d"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "22x22",
+  "file": "22x22/apps/accessories-text-editor.svg",
+  "sha256": "f3d9d360d7e995201c35200bd0fc3996fb87d0d3b8e805aac0af7d766c952c04"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "24x24",
+  "file": "24x24/apps/accessories-text-editor.svg",
+  "sha256": "edda6c90140c2e465966a123b8c4accae6ca01256f62ab5b7b405c5d26bef29f"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "32x32",
+  "file": "32x32/apps/accessories-text-editor.svg",
+  "sha256": "d9bfde80659a69947edf097176ccf8d7bf1bf85d2c1d84c1bc152274b16b525e"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "48x48",
+  "file": "48x48/apps/accessories-text-editor.svg",
+  "sha256": "c4bd1066dc2bd8ac0719998887cac244414b3bdb97b30131a268292791fe8f1c"
+ },
+ {
+  "name": "accessories-text-editor",
+  "size": "64x64",
+  "file": "64x64/apps/accessories-text-editor.svg",
+  "sha256": "f7067be902066111dae0b6d3179c8a2f93872a434a1177525432c91b2579b0a3"
+ },
+ {
+  "name": "regedit",
+  "size": "16x16",
+  "file": "16x16/apps/regedit.svg",
+  "sha256": "84f26a98599b745f25efa278a302e4ab84609569599e7ba05832bc89ebd25605"
+ },
+ {
+  "name": "regedit",
+  "size": "22x22",
+  "file": "22x22/apps/regedit.svg",
+  "sha256": "0ab2ad5ea524bf5712e99507c50447d273d9f2ff187f6b40044d3befe47c7968"
+ },
+ {
+  "name": "regedit",
+  "size": "24x24",
+  "file": "24x24/apps/regedit.svg",
+  "sha256": "16fec7623289b9d26270df637a1fd0db84afd7e3651b14ab7c59bf8af002b9d1"
+ },
+ {
+  "name": "regedit",
+  "size": "32x32",
+  "file": "32x32/apps/regedit.svg",
+  "sha256": "a7b9fef7cc2566670f7ce2255a23764fbc519c09e0218b2a9148c2eaf663a37e"
+ },
+ {
+  "name": "regedit",
+  "size": "48x48",
+  "file": "48x48/apps/regedit.svg",
+  "sha256": "1daa74cbe17f0ba7e41ba2cc5e16db870faf352a834bee8af300d53d14d682f7"
+ },
+ {
+  "name": "regedit",
+  "size": "64x64",
+  "file": "64x64/apps/regedit.svg",
+  "sha256": "e7ec124de13943f801a6e4017a69e7db401c173b7b87ef673de8834745f86871"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-screensaver.svg",
+  "sha256": "9ca04db673d057d9e0659f9edbc3c7d28ac2b1ab3904c93ee102d14aa29168aa"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-screensaver.svg",
+  "sha256": "842339be897c2f5aa1bb97c024b361b648a4ad581d4ba9198a64c275727f1d63"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-screensaver.svg",
+  "sha256": "9603a48c4089d0bed7198b362dfcfa16e2f9873635f007f91e465cfb82a2c7be"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-screensaver.svg",
+  "sha256": "121eced54760996a6f26cd79300fbe7a2e9da61d234f4bee8f0b69fb753092bd"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-screensaver.svg",
+  "sha256": "dd011264065a4db31709b6be81045e5396bbdad7c0f4cd3f68bad9e3c4578e79"
+ },
+ {
+  "name": "preferences-desktop-screensaver",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-screensaver.svg",
+  "sha256": "1d7defc27c84f929064c3fbfd2cd51a2984a2ed719cf960ee2c4a2ed4d121672"
+ },
+ {
+  "name": "kmix",
+  "size": "16x16",
+  "file": "16x16/apps/kmix.svg",
+  "sha256": "4e5edbc11ca11c39484e12242f36653fd5a1bb8c25cefe583c41bcb202c698e5"
+ },
+ {
+  "name": "kmix",
+  "size": "22x22",
+  "file": "22x22/apps/kmix.svg",
+  "sha256": "714b91e7bb1c0ae2d7a9125d3079204163c821dd136683266a655437a84527f6"
+ },
+ {
+  "name": "kmix",
+  "size": "24x24",
+  "file": "24x24/apps/kmix.svg",
+  "sha256": "2d757c51fb878e6bbb2f1f4ac25aee50ca51bc7848f3019585eed8b22d690602"
+ },
+ {
+  "name": "kmix",
+  "size": "32x32",
+  "file": "32x32/apps/kmix.svg",
+  "sha256": "dc0c31fd0a07e6c1a7f21881b813cd5161f7330d87af91740fade2647bd2bd92"
+ },
+ {
+  "name": "kmix",
+  "size": "48x48",
+  "file": "48x48/apps/kmix.svg",
+  "sha256": "a3d167b1ce0febb18a340f5c412c34723c887664cf25ea00adea020686086bb4"
+ },
+ {
+  "name": "kmix",
+  "size": "64x64",
+  "file": "64x64/apps/kmix.svg",
+  "sha256": "06c77f2eb19949b7df65154f9f3bd4ff8c14c4d0f64bc844449424eaafd88c5d"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-accessibility.svg",
+  "sha256": "1b17537f125556c123786924026f1b91beb8091b9d3188adf10dd99373967344"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-accessibility.svg",
+  "sha256": "22f8da5acce3f3d06945a0264d49743892e2c04ca67bef11cee240c6d1b00712"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-accessibility.svg",
+  "sha256": "854f6fb1a8963c9fa3831a69b175ada27ebda2bb4ad4cc6a836e96d1e26456b2"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-accessibility.svg",
+  "sha256": "51db8c268997b37a0894a52a67cc7eb14c4825eabf18316a8d6578eb72d678c0"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-accessibility.svg",
+  "sha256": "05373da1aabc990d6014bfd9ae8b0ed23a76ecbe3f23951fa03f7ceae04f8037"
+ },
+ {
+  "name": "preferences-desktop-accessibility",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-accessibility.svg",
+  "sha256": "bb8d6032b04864c001ce604e543447d6c52e78d1e59f2961acdc55dac646422c"
+ },
+ {
+  "name": "system-software-update",
+  "size": "16x16",
+  "file": "16x16/apps/system-software-update.svg",
+  "sha256": "7e91b4bb409e34dc9bee509caa867bec4b29b3e67d2b3c972d0c7ed6b2b48154"
+ },
+ {
+  "name": "system-software-update",
+  "size": "22x22",
+  "file": "22x22/apps/system-software-update.svg",
+  "sha256": "f34b3340e42371a0cfe4bbcd935584b9dc23a6aab1e3b6b2d69643761417d804"
+ },
+ {
+  "name": "system-software-update",
+  "size": "24x24",
+  "file": "24x24/apps/system-software-update.svg",
+  "sha256": "2ffdd3db37440a7098adb480de76a80c99b2797c5cffb78d9f943d7c6ca1e833"
+ },
+ {
+  "name": "system-software-update",
+  "size": "32x32",
+  "file": "32x32/apps/system-software-update.svg",
+  "sha256": "aa4bc7ad362698a4ee0625f8c0c178eeaa65050a681c4c2f7bb707d7d1e844a4"
+ },
+ {
+  "name": "system-software-update",
+  "size": "48x48",
+  "file": "48x48/apps/system-software-update.svg",
+  "sha256": "a28b354d89cfc2f06a4de132e06f580cc43c57b83aa24d770d021393f3c712bd"
+ },
+ {
+  "name": "system-software-update",
+  "size": "64x64",
+  "file": "64x64/apps/system-software-update.svg",
+  "sha256": "1561a66e78aabf1b293053db19f0bce4a4ac82f7888287ecd45ab9f7f4bc89ab"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-locale.svg",
+  "sha256": "bb40267afe3d5c517b7e5dfcf717ac5637c1edf86e14e2a508e7c1cabfd4b4c1"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-locale.svg",
+  "sha256": "c45826115971ba041da05f8e6363cba0a01e32b1e75f3f65b5a3cdd1cfbac152"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-locale.svg",
+  "sha256": "4d24452e75c1db53d9cdc0422aa25aa8bbf4379d587ea2204a7c6b0550b69b96"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-locale.svg",
+  "sha256": "158ccc7bbe09ce08b9ccc20c95351ea7e9eb8bfe6c4b2acfedd7fab2a2610038"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-locale.svg",
+  "sha256": "3beb41b2951051eed414e2aea07c9df8f42d071645f5b0fedb5bc1d72bcd3db0"
+ },
+ {
+  "name": "preferences-desktop-locale",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-locale.svg",
+  "sha256": "8d6487e163d9ba1ce25ef4ebd07606dd7dfee7370a598c8a34fb55585783bd4f"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "16x16",
+  "file": "16x16/apps/system-software-install.svg",
+  "sha256": "7a6e485fbae95d97b4639c49a57c7aa8f7143cbb2dfafbe751a1fb695ad564df"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "22x22",
+  "file": "22x22/apps/system-software-install.svg",
+  "sha256": "038bd736eeeddd93f4b31c09321fa05d955c94e2ad14172aa7f709589167ef48"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "24x24",
+  "file": "24x24/apps/system-software-install.svg",
+  "sha256": "a923f77196448738c5ffa60d45e4f30df282deb1591e946fb4e7b949b42e7679"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "32x32",
+  "file": "32x32/apps/system-software-install.svg",
+  "sha256": "83625f2b6a209e21348d9fc6997b179301af05bf75346f9d742f5672f28129d3"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "48x48",
+  "file": "48x48/apps/system-software-install.svg",
+  "sha256": "a601ecdb6e4f5aaf090eb84da1b54153455e3922d9ccd695863308fd29df0785"
+ },
+ {
+  "name": "system-software-installer",
+  "size": "64x64",
+  "file": "64x64/apps/system-software-install.svg",
+  "sha256": "b2b6fa2031236f6057a97a56d1158aac2df7f270207ecb99f0acdf053635e857"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "16x16",
+  "file": "16x16/apps/application-default-icon.svg",
+  "sha256": "07ab191d83e935ced87a9f47cc10c540da1420fd3e76c6d4c8e51df6a5dc455c"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "22x22",
+  "file": "22x22/apps/application-default-icon.svg",
+  "sha256": "43dff5be22e870c49808afa67bc2f92b3527fc15cecb2c898c61bf8c6f0c7f09"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "24x24",
+  "file": "24x24/apps/application-default-icon.svg",
+  "sha256": "06b0b184fff8e331df45167f6c4a536f381d42d1b4682a94845e3cd4ad54b6fb"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "32x32",
+  "file": "32x32/apps/application-default-icon.svg",
+  "sha256": "90547fcecbe89f4ced3dcfd29fe3792bce2960fe1ffebbecd2699bc3d54fcba3"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "48x48",
+  "file": "48x48/apps/application-default-icon.svg",
+  "sha256": "12b700dab3ec5d799f4646f8fa365c938a0068d559572939f7af74173c5b4c7d"
+ },
+ {
+  "name": "application-default-icon",
+  "size": "64x64",
+  "file": "64x64/apps/application-default-icon.svg",
+  "sha256": "1621c990876f1dd9f168529dd83b18c76b9d3d6116cd49b5d70b37bcc2cadf6f"
+ },
+ {
+  "name": "gmrun",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-login.svg",
+  "sha256": "f858b6e2ffc25022508cce917d2622eba35bc05dfb06fdeb38b1eff0cc93866e"
+ },
+ {
+  "name": "gmrun",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-login.svg",
+  "sha256": "0d9534fc05055fae39510585661815eec6d87d4bab109e6e539985de9edbdb04"
+ },
+ {
+  "name": "gmrun",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-login.svg",
+  "sha256": "c82ab42d59e0ee508aeb67839799ebd7cee9ec5573206c2fedf170c8a1049597"
+ },
+ {
+  "name": "gmrun",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-login.svg",
+  "sha256": "a4ccaf07a600c17b471a9f3aa49550628a5fdad60952b66c439d40a3a7578f2a"
+ },
+ {
+  "name": "gmrun",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-login.svg",
+  "sha256": "e7376bad80ec96b0e4cdd3c9265768a7eb0720b1f7cb07ff15f7ea531f1d0a0b"
+ },
+ {
+  "name": "gmrun",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-login.svg",
+  "sha256": "d199493b21bae1a65ef0ff7c285368838799fddaebb330d6c7622159a938622d"
+ },
+ {
+  "name": "system-users",
+  "size": "16x16",
+  "file": "16x16/apps/system-users.svg",
+  "sha256": "c42eec3a461e3e2ac866db409b4fc23b846a151d80a51dea58f0ad50da8a3b5e"
+ },
+ {
+  "name": "system-users",
+  "size": "22x22",
+  "file": "22x22/apps/system-users.svg",
+  "sha256": "e1744bab0ec91529fd77b76723fd2a826d2cd0437906886030f632c5821c2f96"
+ },
+ {
+  "name": "system-users",
+  "size": "24x24",
+  "file": "24x24/apps/system-users.svg",
+  "sha256": "0b108c6cd61e43a76754616976c45c3a3e2c3d6862214c3ee3efd04ae1a7fd6a"
+ },
+ {
+  "name": "system-users",
+  "size": "32x32",
+  "file": "32x32/apps/system-users.svg",
+  "sha256": "5802761396b8475447b226a1ae23ce06783ec787235b968e3e34152a265a63bb"
+ },
+ {
+  "name": "system-users",
+  "size": "48x48",
+  "file": "48x48/apps/system-users.svg",
+  "sha256": "cf029f64a44701808316b8f196b9ff696964b7e03e39e8bd075fc74157c3065a"
+ },
+ {
+  "name": "system-users",
+  "size": "64x64",
+  "file": "64x64/apps/system-users.svg",
+  "sha256": "3c186285bb11d7706bde260df41698718b5e7c0fae5e3b8f04fd286d0b77714b"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "16x16",
+  "file": "16x16/apps/system-file-manager.svg",
+  "sha256": "c6543774a5c7b081856bbb9c1169a8bf9ac569b23382b49b1dbed6e504592bff"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "22x22",
+  "file": "22x22/apps/system-file-manager.svg",
+  "sha256": "2402be88153357a867fdda2f8fc13fab78518c50bed20b3b5177775c3421cd59"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "24x24",
+  "file": "24x24/apps/system-file-manager.svg",
+  "sha256": "59b6ea9211d49afb0e69e0245d30cdcf28bba5d7d6701b53098c52450d582bd6"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "32x32",
+  "file": "32x32/apps/system-file-manager.svg",
+  "sha256": "ec5e25df80a15afadd2db1efe72863b7cd1c1687b4e70c520e4470f6ac3d6f71"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "48x48",
+  "file": "48x48/apps/system-file-manager.svg",
+  "sha256": "df1a141a40a2ecb2c2cb290560158b826a3fb9c7f56f76de834a8ab2c8bdf4f3"
+ },
+ {
+  "name": "system-file-manager",
+  "size": "64x64",
+  "file": "64x64/apps/system-file-manager.svg",
+  "sha256": "3dea49aadfa8919c9b2dab8b3e6781bd91e7c00a1c2db1afb841d2d39ffdd9a1"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-display.svg",
+  "sha256": "7dd52e16c7f3b23da82ee06a4f571d5a11527d21decd44a6fb82b09fe351e75f"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-display.svg",
+  "sha256": "57865b9b928821c1e879f726f7a908eeaee0093fca93c2a855e707d2ac518216"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-display.svg",
+  "sha256": "580701d0be764bf28efab42973018ee80573801a2521451c6653a8a62dc84187"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-display.svg",
+  "sha256": "ac6a789836aa4b1325d3b5cec96aa94ffd60559f9cdcc5250f09c96dde8ee016"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-display.svg",
+  "sha256": "5f4fe9a5e5bda2ba5bdbb2e71d31e39cc31229fc0538293f06cc55aec532e60f"
+ },
+ {
+  "name": "preferences-desktop-display",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-display.svg",
+  "sha256": "da0482f964dd6a6e5bf605245e5d33cf122bea2ae4d8f22878b33108e1bd5cdb"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-color.svg",
+  "sha256": "8064352bc268ece191f248eed8b5b5a7ec5e02b9b9a770e53dae1e70d4d838ff"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-color.svg",
+  "sha256": "9be7f2ef686b198d32b22eea9be0ff34f7c24848fd0d4c41c76afd99f5cea996"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-color.svg",
+  "sha256": "7793f12e43cf97e7d2f4f28aa6987ab49eb5746dc5b52728d8ce29f717e36c06"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-color.svg",
+  "sha256": "a270909368223948b031f9000a2c48a9790e1f8f4f9cfe3faa1cc1ad2a20ad60"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-color.svg",
+  "sha256": "3e49517d372eb400e9047b33eb5dea5afbef1390b2798df9534e33adb786a235"
+ },
+ {
+  "name": "applications-graphics",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-color.svg",
+  "sha256": "49b54faf16c3ca2386a7065ad33961785dd9fa5a237984ea39e1ec8744d9c550"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "776da081330230a2e89b5faeaca27eb62ff6cf2191fccf4d34736ba10a0afb79"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "a354153103e59c406f5c370659f20d94a4c6f29760b709d3848fbfeca776782f"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "af0fb8fe05ec21cff16e35736223aff006bab97884935b072afbe55b9937761b"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "5d957967b510bce90c1ec8560ee59a7aa13b6972912ee08dd4ed15eaf5d21581"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "8b50159a66c13f3bec49cfca8cc1bd914946945163aa42e8847c375c6965feb4"
+ },
+ {
+  "name": "preferences-desktop-wallpaper",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-wallpaper.svg",
+  "sha256": "baf6d64c0fd2adc6d9730a16681df5b7f771ae4bde0c3252a87c963b0a55d0ec"
+ },
+ {
+  "name": "driver-manager",
+  "size": "16x16",
+  "file": "16x16/apps/jockey.svg",
+  "sha256": "fb108d5da480df4dd2499f827d43d550d80ed93cfea412befba19a69df5884d7"
+ },
+ {
+  "name": "driver-manager",
+  "size": "22x22",
+  "file": "22x22/apps/jockey.svg",
+  "sha256": "3a811c2f2e705a63d2842cfaef2453eb80694f0ca5b6d3f314b38c82fa110d82"
+ },
+ {
+  "name": "driver-manager",
+  "size": "24x24",
+  "file": "24x24/apps/jockey.svg",
+  "sha256": "a492b9285e0476b98bd1c7a26e8d525bae6b6e35d63b08906ae2a0fb39bdd37e"
+ },
+ {
+  "name": "driver-manager",
+  "size": "32x32",
+  "file": "32x32/apps/jockey.svg",
+  "sha256": "504ebe19b2868a592b3649c2878e1be9b319f15cde0f5c5a723469b65800671e"
+ },
+ {
+  "name": "driver-manager",
+  "size": "48x48",
+  "file": "48x48/apps/jockey.svg",
+  "sha256": "701a308a3ae4449d70c8aa97472c8938f3c34bb0f7acc84e5a699ab541f61422"
+ },
+ {
+  "name": "driver-manager",
+  "size": "64x64",
+  "file": "64x64/apps/jockey.svg",
+  "sha256": "f08877051c6ce2f31c0952e68e9df79f663690f69600056b99fa47aa16bfac85"
+ },
+ {
+  "name": "usb-creator",
+  "size": "16x16",
+  "file": "16x16/apps/usb-creator.svg",
+  "sha256": "fb47c840ac07373cf859685d32420e797dd787d84c4b6af7288eaeb0f92c961d"
+ },
+ {
+  "name": "usb-creator",
+  "size": "22x22",
+  "file": "22x22/apps/usb-creator.svg",
+  "sha256": "13e5114b70db7eda67e52a2b958f3f8e6ee23c852d4ad27a1bef1625238ca0b4"
+ },
+ {
+  "name": "usb-creator",
+  "size": "24x24",
+  "file": "24x24/apps/usb-creator.svg",
+  "sha256": "782c4cd90ff6465790d20f697a8dbbfdc79e810483839b54cc804700b5d313fa"
+ },
+ {
+  "name": "usb-creator",
+  "size": "32x32",
+  "file": "32x32/apps/usb-creator.svg",
+  "sha256": "cef6616c2d8e6df375d1e2171f25a5935fc41e1e2d8052eb260185790887de98"
+ },
+ {
+  "name": "usb-creator",
+  "size": "48x48",
+  "file": "48x48/apps/usb-creator.svg",
+  "sha256": "95a5233ed3c3ac95a0f306bf7a41c8e487fe8e03adf6e7d64e7b1f618d88080f"
+ },
+ {
+  "name": "usb-creator",
+  "size": "64x64",
+  "file": "64x64/apps/usb-creator.svg",
+  "sha256": "fa81886a0a4a231da8bcbf9a5fc880703c41248f2e57e7dcee3e25349436ae1f"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-network.svg",
+  "sha256": "49691b5d9373799fa72a814e48fe26c0170147ab94826d9a6393af88e011f7a1"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-network.svg",
+  "sha256": "667896973610fcc28d402657a892e04a9867628ded70c81b0413c9d0a27b95f9"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-network.svg",
+  "sha256": "109d81cf722ddc340fcf89461ccff92be152fdf6014b6e179061732016767f87"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-network.svg",
+  "sha256": "9388e2ae6bebc332c16e9ec8131742ef04cbc6c4fa40d4ebe8a57f78fd29a070"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-network.svg",
+  "sha256": "6a6f4a012417faed6fa5773f8842f5a83b865efbad436b2a433dc0ff431c16c4"
+ },
+ {
+  "name": "preferences-system-network",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-network.svg",
+  "sha256": "a354fa5756571485ebbcddf37c548b770560646e3a76bb7309e57b83554c9798"
+ },
+ {
+  "name": "input-gaming",
+  "size": "22x22",
+  "file": "22x22/devices/input-gaming.svg",
+  "sha256": "0f67742aa591c8f862b62bd1a87bddbae7f231b9fdc0a3b16ba016334840b3d8"
+ },
+ {
+  "name": "input-gaming",
+  "size": "24x24",
+  "file": "24x24/devices/input-gaming.svg",
+  "sha256": "59660f69e23eb71756434ee8e4ea83c28ec79b7bdda16928c3f1002792c4b184"
+ },
+ {
+  "name": "input-gaming",
+  "size": "32x32",
+  "file": "32x32/devices/input-gaming.svg",
+  "sha256": "6ceb8be0bdf7f10c8ad228405e86433436537860acaafd21481921e5d4bcac29"
+ },
+ {
+  "name": "input-gaming",
+  "size": "48x48",
+  "file": "48x48/devices/input-gaming.svg",
+  "sha256": "a8df8fc432f3a730904b60d68c45d3883305548b22cad65855fceccc7d8389be"
+ },
+ {
+  "name": "input-gaming",
+  "size": "64x64",
+  "file": "64x64/devices/input-gaming.svg",
+  "sha256": "2af5f6ab8f89d1caa34c0ae8dd31bbd584926a40ab8da5fbe497f7009425f372"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-keyboard.svg",
+  "sha256": "c932354ec9384c65ade664d5f3a7beebf97ba83e26cd677aff43a79526847909"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-keyboard.svg",
+  "sha256": "854a22ae6fbceb7fa9f372b5319d575f8a5f5b0ae33dae8685998369eb05b44f"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-keyboard.svg",
+  "sha256": "0738df9e622edbd78de2225ec423dfad2120594b971a3e74a5dcade1ffae87dd"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-keyboard.svg",
+  "sha256": "a5da9d529ae2404017c95af5abcf7e790cf5089f98a43fb3e61f4776eb5b1c22"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-keyboard.svg",
+  "sha256": "0c62bb5f7cff69853f099b6fdb59d120f68dbf26f40c393bdb2dccf677e3eaaf"
+ },
+ {
+  "name": "preferences-desktop-keyboard",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-keyboard.svg",
+  "sha256": "d403d6798144c9fac25745cfa480d52a045a971fe732b83582c65f6ecd522b44"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-desktop-peripherals.svg",
+  "sha256": "a42151d74b5840a13fa07b41032c35811dcde0ec2eec7e5ab19374e72dc7aa9f"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-desktop-peripherals.svg",
+  "sha256": "5b9cc37902863108522ca4cd52ea30f69ac321d20b98e69a5660bf07d5a7a3e4"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-desktop-peripherals.svg",
+  "sha256": "d5983266b563619b443e705daac4f48d3d255816ec78db41ba13f66c6675922c"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-desktop-peripherals.svg",
+  "sha256": "80eaf7746c6a7c54aace154ca3dd0aca693af7a1f4e821c66cc1a21a02aa4527"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-desktop-peripherals.svg",
+  "sha256": "2ab7bb486d173b8630b3b3fe7fc4e14f475386b96de18dde4507a3cf222890b8"
+ },
+ {
+  "name": "preferences-desktop-mouse",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-desktop-peripherals.svg",
+  "sha256": "10f9fbcb3ec7be9a1b3e7bd0b5f1b97d5b7443afc3c1781d8d3763cb650a19f2"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-power.svg",
+  "sha256": "c50b16c7447d207dcb06af1c3cdee0d0e12f5e97bce2e61b7b2a84f45268831c"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-power.svg",
+  "sha256": "848b4eb3f104bffc4fc1acef657d5f53ae141744120fc252f0f25b1ad0e89fff"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-power.svg",
+  "sha256": "972f266c042f2e34f35958a34652157b5ed6d46951dea7350147b243c900fb4b"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-power.svg",
+  "sha256": "ed81c4bc6b1e32e4ddddf6e1dc01b8cd3cfaf4d630b048f4d3cc0006387c2db0"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-power.svg",
+  "sha256": "c2eb732eb74c16b59cb6bb6b2d239b54382710dceb2d05553fcb6cedcdb453ee"
+ },
+ {
+  "name": "preferences-system-power",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-power.svg",
+  "sha256": "05096e72dbd5c0a34478feeb25461abef83f9bec1696433f56e606c415cb21c4"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "16x16",
+  "file": "16x16/apps/yast-sound.svg",
+  "sha256": "4c0ca502d9025287df21af5fa9c52d6c9a17c2e0ef472edf9fe1fddbed0c7fef"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "22x22",
+  "file": "22x22/apps/yast-sound.svg",
+  "sha256": "f957cb80b9eb40dd104ca998421f719eba8270983d6f5864af5e86c481e936ec"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "24x24",
+  "file": "24x24/apps/yast-sound.svg",
+  "sha256": "8ffbce2721c7210514c5baacb1f40e800980315642e3cd9fbfacb8a7ff59079f"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "32x32",
+  "file": "32x32/apps/yast-sound.svg",
+  "sha256": "d2e0b2672721cc0b94625026aa048de8cfd8688eeea61ac05714f37a374da22b"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "48x48",
+  "file": "48x48/apps/yast-sound.svg",
+  "sha256": "6ae43f709fa4e7bcc8a43001fb2bf825ad374b6ad2f318ccd5f11937fbb2dcda"
+ },
+ {
+  "name": "preferences-desktop-sound",
+  "size": "64x64",
+  "file": "64x64/apps/yast-sound.svg",
+  "sha256": "a4bfe36a66f0aba439c020d3ac3e62ab721cf504a672f958e0c034db7692c0eb"
+ },
+ {
+  "name": "modem",
+  "size": "22x22",
+  "file": "22x22/devices/network-modem.svg",
+  "sha256": "263e73c59677c41e44c4422349873eef4f5fbdc09a8213246abc2e1624f67aa4"
+ },
+ {
+  "name": "modem",
+  "size": "24x24",
+  "file": "24x24/devices/network-modem.svg",
+  "sha256": "2b81ef021903224df6a556745bc6c5f59b5ff89b6d239c549dba0ef67286b8fa"
+ },
+ {
+  "name": "modem",
+  "size": "32x32",
+  "file": "32x32/devices/network-modem.svg",
+  "sha256": "5a76e28519628606ac61939fa03455026dad4b980c9d918c18422609a70c03ba"
+ },
+ {
+  "name": "modem",
+  "size": "48x48",
+  "file": "48x48/devices/network-modem.svg",
+  "sha256": "da6e0372249935d7855443d45e44aa55ad77b6e7f9699dc909ea274d80fe1c10"
+ },
+ {
+  "name": "modem",
+  "size": "64x64",
+  "file": "64x64/devices/network-modem.svg",
+  "sha256": "7c93ab064d3e2ca84d6e8b54a6e9ff837214587aba16975ce90c71d13635489c"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-time.svg",
+  "sha256": "c8a1d1a49f74827b1fe680c1e83cdd68e56e0757a3f0364b8081410b80bc985b"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-time.svg",
+  "sha256": "f9d196f175b1725298a064dedfa88b3807d45c0459f10b66a381fcf1b8ac74a6"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-time.svg",
+  "sha256": "04ac98d79e25a936bba42cb4d32de96afba8354619d933b056a0b31baac6ed60"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-time.svg",
+  "sha256": "7aae3d4687b82608f20743bbd0efc1ca9daa75b55ceffa982bc89f9aff2d01d9"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-time.svg",
+  "sha256": "ada5da745c1c762bcca07e2a978209aa6193dc782dcf3ea6db13b6fd2f6c7197"
+ },
+ {
+  "name": "preferences-system-time",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-time.svg",
+  "sha256": "505326bb9e354218e64f0d409f438e50f61d7c4376004ed1d30d5b05228d9751"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-network-connection.svg",
+  "sha256": "544cbca8df4cc0aed30942da5c11bebfa9fc7a27d4e801fb8baef81b0f8f9d0f"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-network-connection.svg",
+  "sha256": "0d09e07d192b0ddb48473738d95d4e6170d5c5c899e5174bc4544af3d90f0982"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-network-connection.svg",
+  "sha256": "92b50ea9bc9bed63a253fd911b0702405a2dd29cd0327a3a3b6832bf13378f6a"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-network-connection.svg",
+  "sha256": "8093e92a23b23d24ce34ee7c32312dde83dbfece14e66ea7f388d788b447b7dd"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-network-connection.svg",
+  "sha256": "aff4016ea2a9700db56bfa44c32c8f3f080b8d9cddd691dc834c5e0c7a6855bf"
+ },
+ {
+  "name": "preferences-system-network-connection",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-network-connection.svg",
+  "sha256": "437bd85e4926fc79375f5014849926b057beb619ef0001a12aa027a9856fda63"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "16x16",
+  "file": "16x16/apps/ark.svg",
+  "sha256": "68d03af77ae81654b06899f1fff106351550cf5147cddda9fef3331dbb33eb4f"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "22x22",
+  "file": "22x22/apps/ark.svg",
+  "sha256": "6553db78743b9a141ea2bc7424c7c2b237906a18608ed46d61e670325360d04b"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "24x24",
+  "file": "24x24/apps/ark.svg",
+  "sha256": "1e6ddf546ab9badab73ee1de76ffb4e180a5e0cf863f0855297d13a9c698b608"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "32x32",
+  "file": "32x32/apps/ark.svg",
+  "sha256": "4bae4320022b591e15d3b90e8b155d5e5ded3d8e2fa43203b6389c0254685e26"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "48x48",
+  "file": "48x48/apps/ark.svg",
+  "sha256": "643123935394284ebdcece1559beabf73d825cd0e289769c5aae62d69c977975"
+ },
+ {
+  "name": "accessories-archiver",
+  "size": "64x64",
+  "file": "64x64/apps/ark.svg",
+  "sha256": "40911860d7fc11f9fc342dc0964e7957ec23e864d6863c2c671bf121f798f1bc"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-bluetooth.svg",
+  "sha256": "5caf84dc16f7c3601aade0fe2332eb21e61a3fbd6b1258b11b739676afff5661"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-bluetooth.svg",
+  "sha256": "48397509385ada6d1e37d8d7fdd548e21fa931b013af27d06c734f6e4586f773"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-bluetooth.svg",
+  "sha256": "d74757583f8213e7334dd7932bebe1e418950451e530eb5b21a082a16fafbf61"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-bluetooth.svg",
+  "sha256": "80ddd35f79003b82e1f7d90a094cc03b438caa8b87f18a69570750b02fb1bd12"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-bluetooth.svg",
+  "sha256": "a0473e61efdc2cb7570c1a1f95e739e6424158ee17c41874bcc5c8eebf8f75be"
+ },
+ {
+  "name": "preferences-system-bluetooth",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-bluetooth.svg",
+  "sha256": "d0c0afbf6be30e9c48fd363dd0b2b16214b7e0d30c071f61b94aebb4d59c07c4"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "16x16",
+  "file": "16x16/apps/cs-applets.svg",
+  "sha256": "00668ab232039010e326e31d0e858a494e84dc618bf2a70799b058ded1b14f2e"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "22x22",
+  "file": "22x22/apps/cs-applets.svg",
+  "sha256": "1bc121d4aa6dad1af651ddae9de83c48041f61f8be60623831329ed88270ca01"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "24x24",
+  "file": "24x24/apps/cs-applets.svg",
+  "sha256": "a45f5528f391bd33607bb8d68b5608d985e1da33b8a7a47eeaa558c1c1a06737"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "32x32",
+  "file": "32x32/apps/cs-applets.svg",
+  "sha256": "2f2d0a64fa57c10b53b6187d2fade6ce459078d41f82ee4498631ff498d45768"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "48x48",
+  "file": "48x48/apps/cs-applets.svg",
+  "sha256": "2c33ee005c8f130c522e97573800211a0912b10eaafd7b58e9a7b9b7c9227848"
+ },
+ {
+  "name": "cairo-dock",
+  "size": "64x64",
+  "file": "64x64/apps/cs-applets.svg",
+  "sha256": "3bec771750cfefc1ccc8a0190fc5b6f1bab65afd172dad54085cc8216818bf70"
+ },
+ {
+  "name": "printer",
+  "size": "22x22",
+  "file": "22x22/apps/cups.svg",
+  "sha256": "4ffdd9e2e240866390161a3dd01fe2919eadd8ffa7389df15b005ff48c4ba378"
+ },
+ {
+  "name": "printer",
+  "size": "24x24",
+  "file": "24x24/apps/cups.svg",
+  "sha256": "0e554ee6e64a1aa4c106b32a4b8c372141bf9eee397b61974acf4f5a0f371a82"
+ },
+ {
+  "name": "printer",
+  "size": "32x32",
+  "file": "32x32/apps/cups.svg",
+  "sha256": "f38a2032083155a1c94924cf05091706d8391635dcaeef0c22d845be78ae5023"
+ },
+ {
+  "name": "printer",
+  "size": "48x48",
+  "file": "48x48/apps/cups.svg",
+  "sha256": "6fb3b16195290543d86e2dc3c9e5ae1c9caaffba9560f586bd4b7fe55cec1295"
+ },
+ {
+  "name": "printer",
+  "size": "64x64",
+  "file": "64x64/apps/cups.svg",
+  "sha256": "686655d5f469bbfb967cd0c871149215a5abda78604ec485f207ec0b2bbe29f8"
+ },
+ {
+  "name": "applications-internet",
+  "size": "16x16",
+  "file": "16x16/apps/internet-web-browser.svg",
+  "sha256": "7237e6d1e731479980c12c0b697e1eed14e7fc758cde32a50913d7a155aefe8c"
+ },
+ {
+  "name": "applications-internet",
+  "size": "22x22",
+  "file": "22x22/apps/internet-web-browser.svg",
+  "sha256": "455fb8fc6b3eb457027a61bb9f1a4280e8535cd045f577f573488509d4c65cad"
+ },
+ {
+  "name": "applications-internet",
+  "size": "24x24",
+  "file": "24x24/apps/internet-web-browser.svg",
+  "sha256": "9c88745ae8baf41f1a8fe121d42167acb3e629c32aa05b3d2915597b7206a367"
+ },
+ {
+  "name": "applications-internet",
+  "size": "32x32",
+  "file": "32x32/apps/internet-web-browser.svg",
+  "sha256": "b0767046b98645c73caac3658906711a9f5f8f30aa29f82ed7008ffdfe29f66a"
+ },
+ {
+  "name": "applications-internet",
+  "size": "48x48",
+  "file": "48x48/apps/internet-web-browser.svg",
+  "sha256": "96e76aa916450ec6606cb0a3fca8a320b357ae6793728d33285505f4b1036f2b"
+ },
+ {
+  "name": "applications-internet",
+  "size": "64x64",
+  "file": "64x64/apps/internet-web-browser.svg",
+  "sha256": "6fd8864c91982b6c40b50b04f4eeaed0b2898464c2fa33d544782f6a0896e4d8"
+ },
+ {
+  "name": "applications-other",
+  "size": "16x16",
+  "file": "16x16/apps/applications-other.svg",
+  "sha256": "9b34022f78c9c36a715bb67b8e23c6d02bf1a0b21137ebdde2b7faef3664c461"
+ },
+ {
+  "name": "applications-other",
+  "size": "22x22",
+  "file": "22x22/apps/applications-other.svg",
+  "sha256": "b031d6364312e80baa9bde6eba252cf6f641fb77d155e630064cc075080e2fd6"
+ },
+ {
+  "name": "applications-other",
+  "size": "24x24",
+  "file": "24x24/apps/applications-other.svg",
+  "sha256": "2f364e8f1f0b37433b86bba9f7cbd6ea1a3e054dc4b19f477625daa0da08f714"
+ },
+ {
+  "name": "applications-other",
+  "size": "32x32",
+  "file": "32x32/apps/applications-other.svg",
+  "sha256": "efc43c4e93b6defe1b05900d28178aaee6c9d304af9c1bbe701ba95665c96d87"
+ },
+ {
+  "name": "applications-other",
+  "size": "48x48",
+  "file": "48x48/apps/applications-other.svg",
+  "sha256": "a264084f425e17158ed81ee4e02464088b19ebe2a604dba49857f0b1d16f68d8"
+ },
+ {
+  "name": "applications-other",
+  "size": "64x64",
+  "file": "64x64/apps/applications-other.svg",
+  "sha256": "2ede60f8bc14be40ca37c6206275d5867d123548327e99867c6ea667024344c7"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "16x16",
+  "file": "16x16/apps/preferences-system-search.svg",
+  "sha256": "d390da5590650325711f042a13f7136d6b6687cb6fb72c16b5a8decc0b40f9e5"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "22x22",
+  "file": "22x22/apps/preferences-system-search.svg",
+  "sha256": "20aed8c3f7d984848cb487819b1f40e1d464f211115b7e71f45447a0378c457f"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "24x24",
+  "file": "24x24/apps/preferences-system-search.svg",
+  "sha256": "8a6a5e4b3056965af10e04df9df98088e559f39ea13a628b76093601fb5c2aa6"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "32x32",
+  "file": "32x32/apps/preferences-system-search.svg",
+  "sha256": "c4827b933df2670b6820e5ba6bb11d35d48d77d253f5001f058ff141cf9c0f5d"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "48x48",
+  "file": "48x48/apps/preferences-system-search.svg",
+  "sha256": "fed2d1f49a4e0663c253e31c6820f6f2f6bc66beb3215b81eeed7cc036b9a86d"
+ },
+ {
+  "name": "preferences-system-search",
+  "size": "64x64",
+  "file": "64x64/apps/preferences-system-search.svg",
+  "sha256": "46615974c866cb5183372d5b414acf24b85abc2a93284489b35f03fb9445af6a"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "16x16",
+  "file": "16x16/apps/system-shutdown.svg",
+  "sha256": "7754bb0112ebfdc68c722ef1eeb28c70df385ac4b74fc241b51c1dbf54543e76"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "22x22",
+  "file": "22x22/apps/system-shutdown.svg",
+  "sha256": "d13db8e101ce94734603e6579c9ce101537913710ade9e8386e9d218534ead59"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "24x24",
+  "file": "24x24/apps/system-shutdown.svg",
+  "sha256": "253ba9b86e84b71b81d998f323e9e18cd02ea3f571fe2a15f370034457571949"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "32x32",
+  "file": "32x32/apps/system-shutdown.svg",
+  "sha256": "14891de5ee85dfaba9299e5f6c905368ed0424cbda226f79402b087a837f541e"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "48x48",
+  "file": "48x48/apps/system-shutdown.svg",
+  "sha256": "0938f64fcaa38bd8884b527122451d9bf527ebb17cbc52412abe62909743b3be"
+ },
+ {
+  "name": "system-shutdown",
+  "size": "64x64",
+  "file": "64x64/apps/system-shutdown.svg",
+  "sha256": "c8fc34e2bad75f0c160af3fd56a15882091c63da8c201609e887eb298b99df38"
+ },
+ {
+  "name": "system-log-out",
+  "size": "16x16",
+  "file": "16x16/apps/system-log-out.svg",
+  "sha256": "9c44f4bfd6118dfe7ee8e21d10d3ac3d0c1ab5f774fb8049902bae38649b99d2"
+ },
+ {
+  "name": "system-log-out",
+  "size": "22x22",
+  "file": "22x22/apps/system-log-out.svg",
+  "sha256": "def956baf2e5ba7b869e743d5567114272f0f8106705cc611031f78fc0c80f8d"
+ },
+ {
+  "name": "system-log-out",
+  "size": "24x24",
+  "file": "24x24/apps/system-log-out.svg",
+  "sha256": "9dc0d9b54eac6adcf14056183bf6d98899f87bb63db69d45f16c4606f913f0cb"
+ },
+ {
+  "name": "system-log-out",
+  "size": "32x32",
+  "file": "32x32/apps/system-log-out.svg",
+  "sha256": "5f86d9bcdd9778da2c84ba4b481a4d0c6523aeb933566b4bc943bdd6cfeec8ce"
+ },
+ {
+  "name": "system-log-out",
+  "size": "48x48",
+  "file": "48x48/apps/system-log-out.svg",
+  "sha256": "502506a8c244c051d42d1c3346dd236ceb65e7ca5c47814213557e1b52fb422c"
+ },
+ {
+  "name": "system-log-out",
+  "size": "64x64",
+  "file": "64x64/apps/system-log-out.svg",
+  "sha256": "e2a6eb732f85a061f069e939c82f37cb3ab8c8e62e748b7bc27b3ce79dcaa4b6"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "16x16",
+  "file": "16x16/apps/system-lock-screen.svg",
+  "sha256": "09c9cacfcd717cf01962b3811eb25a3f2bf9db253a3e4ba8e3d3076c714a56d3"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "22x22",
+  "file": "22x22/apps/system-lock-screen.svg",
+  "sha256": "70e9a0ad2c3f82441f9924d0bce106d68c76be51b71aaa6f8ac476031889d995"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "24x24",
+  "file": "24x24/apps/system-lock-screen.svg",
+  "sha256": "ba69a5b55594120c0cec08de28b988add70b31e90e342609ff43745c5cd555e0"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "32x32",
+  "file": "32x32/apps/system-lock-screen.svg",
+  "sha256": "f78448ec767226e72defda863f6e60c3f9cbb88efa04ab64f4b4cdba7b14e335"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "48x48",
+  "file": "48x48/apps/system-lock-screen.svg",
+  "sha256": "079bb364cb452980b175f709087824fc9d375c6117394155d06cb15a4c9d1b29"
+ },
+ {
+  "name": "system-lock-screen",
+  "size": "64x64",
+  "file": "64x64/apps/system-lock-screen.svg",
+  "sha256": "3316f5e9a92cfe5f00788649b5f7bb174329c3bcc8d781860b082bf5a2ba0932"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "16x16",
+  "file": "16x16/apps/partitionmanager.svg",
+  "sha256": "11e86a8fc70919f7db52a43f4699975732e706f319c2e992a87da5c195249db7"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "22x22",
+  "file": "22x22/apps/partitionmanager.svg",
+  "sha256": "b0469f152506fd818fb8fd014d48732de6b6e2fc096ac22016effedda4a8004d"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "24x24",
+  "file": "24x24/apps/partitionmanager.svg",
+  "sha256": "8dd142a2c090238156fcf231e74f805c9d5950bec69cb5f13956711d133d7623"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "32x32",
+  "file": "32x32/apps/partitionmanager.svg",
+  "sha256": "52b411e3909671851dbd08b909f4529d29959339533606dd250faec5dd19fc22"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "48x48",
+  "file": "48x48/apps/partitionmanager.svg",
+  "sha256": "dbf10cf5765c3cb2b10892893aa26bd29b2333a14e48bb66b3cd90e66d5f4ebe"
+ },
+ {
+  "name": "partitionmanager",
+  "size": "64x64",
+  "file": "64x64/apps/partitionmanager.svg",
+  "sha256": "452f6f593b2284086e23800ed8537500ba94bf83e52d09874c28e6733b0570ef"
+ },
+ {
+  "name": "applications-system",
+  "size": "16x16",
+  "file": "16x16/apps/application-default-icon.svg",
+  "sha256": "07ab191d83e935ced87a9f47cc10c540da1420fd3e76c6d4c8e51df6a5dc455c"
+ },
+ {
+  "name": "applications-system",
+  "size": "22x22",
+  "file": "22x22/apps/application-default-icon.svg",
+  "sha256": "43dff5be22e870c49808afa67bc2f92b3527fc15cecb2c898c61bf8c6f0c7f09"
+ },
+ {
+  "name": "applications-system",
+  "size": "24x24",
+  "file": "24x24/apps/application-default-icon.svg",
+  "sha256": "06b0b184fff8e331df45167f6c4a536f381d42d1b4682a94845e3cd4ad54b6fb"
+ },
+ {
+  "name": "applications-system",
+  "size": "32x32",
+  "file": "32x32/apps/application-default-icon.svg",
+  "sha256": "90547fcecbe89f4ced3dcfd29fe3792bce2960fe1ffebbecd2699bc3d54fcba3"
+ },
+ {
+  "name": "applications-system",
+  "size": "48x48",
+  "file": "48x48/apps/application-default-icon.svg",
+  "sha256": "12b700dab3ec5d799f4646f8fa365c938a0068d559572939f7af74173c5b4c7d"
+ },
+ {
+  "name": "applications-system",
+  "size": "64x64",
+  "file": "64x64/apps/application-default-icon.svg",
+  "sha256": "1621c990876f1dd9f168529dd83b18c76b9d3d6116cd49b5d70b37bcc2cadf6f"
  }
 ]

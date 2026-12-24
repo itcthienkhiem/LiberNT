@@ -3,9 +3,9 @@
 Unmodified icons from the Adwaita icon theme of the
 [GNOME Project](http://www.gnome.org). They replace the Tango icons and the
 application, dialog and status icons across the tree. Folder, drive and system
-location icons come from Papirus (`media/graphics/user-folders`), and the
-Control Panel and Explorer toolbar icons from their own generators; those are
-not produced here. Both source themes are licensed under the GNU LGPL v3
+location icons and the application and Control Panel icons come from Papirus
+(`media/graphics/user-folders`), and the Explorer toolbar icons from their own
+generator; those are not produced here. Both source themes are licensed under the GNU LGPL v3
 or the Creative Commons Attribution-Share Alike 3.0 United States License;
 attribution is "GNOME Project".
 

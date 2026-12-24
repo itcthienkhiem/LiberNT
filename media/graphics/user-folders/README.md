@@ -42,6 +42,78 @@ smallest Papirus design size at least as large as the frame, or from the
 largest design for bigger frames; where Papirus has no 16 pixel design of a
 colored folder, those frames use the 22 pixel design.
 
+## Applications and Control Panel
+
+The icons of the applications, of the Control Panel items and of the matching
+shell32.dll entries come from the same Papirus commit, unmodified. They are the
+`APPLICATIONS` of `render-icons.py`. Their ICOs hold 16, 20, 24, 32, 40, 48 and
+64 pixel DIB frames and a 256 pixel PNG frame. Designs that take their colour
+from the desktop (`currentColor`) are skipped, and the next larger design is
+used.
+
+| Papirus icon | Resources |
+| --- | --- |
+| `accessories-calculator` | `base/applications/calc/res/calc.ico` |
+| `accessories-character-map` | `base/applications/charmap/res/charmap.ico` |
+| `bleachbit` | `base/applications/cleanmgr/cleanmgr/resources/cleanmgr.ico` |
+| `preferences-system` | `base/applications/control/resources/config.ico`, `base/applications/msconfig/res/msconfig.ico`, `dll/win32/shell32/res/icons/22.ico`, `dll/win32/shell32/res/icons/36.ico`, `dll/win32/shell32/res/icons/321.ico`, `dll/win32/shell32/res/icons/330.ico` |
+| `cpu-x` | `base/applications/dxdiag/res/dxdiag.ico` |
+| `preferences-desktop-font` | `base/applications/fontview/ttf.ico`, `dll/win32/shell32/res/icons/39.ico` |
+| `help-browser` | `base/applications/hh/hh.ico`, `base/applications/winhlp32/winhelp.ico`, `dll/win32/hhctrl.ocx/res/hh.ico`, `dll/win32/shell32/res/icons/24.ico`, `dll/win32/shell32/res/icons/263.ico`, `dll/win32/shell32/res/icons/324.ico` |
+| `preferences-desktop-keyboard-shortcuts` | `base/applications/kbswitch/res/kbswitch.ico`, `dll/cpl/input/resources/keyboard-shortcuts.ico` |
+| `kmag` | `base/applications/magnify/res/magnify.ico` |
+| `applications-utilities` | `base/applications/mmc/resources/mmc.ico`, `dll/cpl/main/resources/admintools_folder.ico` |
+| `preferences-certificates` | `base/applications/mscutils/certmgr/resources/certmgr.ico` |
+| `disk-utility` | `base/applications/mscutils/diskmgmt/res/hdisk.ico` |
+| `utilities-log-viewer` | `base/applications/mscutils/eventvwr/res/eventvwr.ico` |
+| `preferences-system-services` | `base/applications/mscutils/servman/res/system.ico` |
+| `text-html` | `base/applications/mshta/mshta.ico` |
+| `mypaint` | `base/applications/mspaint/img/paint.ico` |
+| `preferences-desktop-remote-desktop` | `base/applications/mstsc/res/mstsc.ico` |
+| `network-workgroup` | `base/applications/network/netassist/res/cat_network.ico` |
+| `utilities-x-terminal` | `base/applications/network/telnet/telnet.ico`, `dll/win32/shell32/res/icons/278.ico` |
+| `accessories-text-editor` | `base/applications/notepad/res/notepad.ico` |
+| `regedit` | `base/applications/regedit/res/regedit.ico`, `base/applications/regedt32/res/regedt32.ico` |
+| `preferences-desktop-screensaver` | `base/applications/screensavers/3dtext/res/icon_3dtext.ico`, `base/applications/screensavers/scrnsave/res/scrnsave.ico`, `dll/win32/shell32/res/icons/26.ico` |
+| `kmix` | `base/applications/sndvol/res/sndvol.ico` |
+| `preferences-desktop-accessibility` | `base/applications/systemsettings/res/easeofaccess.ico`, `base/applications/utilman/res/utilman.ico`, `dll/win32/shell32/res/icons/268.ico` |
+| `system-software-update` | `base/applications/wusa/res/setup.ico`, `dll/win32/shell32/res/icons/47.ico` |
+| `preferences-desktop-locale` | `base/ctf/ctfmon/res/ctfmon.ico`, `base/ctf/msutb/res/earth.ico`, `dll/cpl/intl/resources/applet.ico`, `dll/win32/shell32/res/icons/276.ico` |
+| `system-software-installer` | `base/system/msiexec/msiexec.ico`, `dll/cpl/appwiz/resources/1502.ico`, `dll/cpl/appwiz/resources/applet.ico`, `dll/win32/shell32/res/icons/271.ico` |
+| `application-default-icon` | `base/system/rundll32/res/main.ico`, `base/system/runonce/res/icon.ico`, `dll/cpl/appwiz/resources/1501.ico`, `dll/win32/shell32/res/icons/3.ico` |
+| `gmrun` | `dll/win32/shell32/res/icons/25.ico`, `dll/win32/shell32/res/icons/160.ico`, `dll/win32/shell32/res/icons/328.ico` |
+| `system-users` | `base/system/winlogon/res/winlogon.ico`, `dll/cpl/usrmgr/resources/applet.ico`, `dll/cpl/usrmgr/resources/group.ico`, `dll/win32/shell32/res/icons/220.ico`, `dll/win32/shell32/res/icons/269.ico`, `dll/win32/shell32/res/icons/279.ico` |
+| `system-file-manager` | `base/shell/explorer/res/ico/100.ico`, `base/shell/explorer/res/ico/101.ico`, `dll/win32/shell32/res/icons/46.ico`, `dll/win32/shell32/res/icons/182.ico`, `dll/win32/shell32/res/icons/183.ico`, `dll/win32/shell32/res/icons/210.ico` |
+| `preferences-desktop-display` | `dll/cpl/desk/resources/applet.ico` |
+| `applications-graphics` | `dll/cpl/desk/resources/personalization.ico`, `dll/win32/shell32/res/icons/270.ico` |
+| `preferences-desktop-wallpaper` | `dll/win32/shell32/res/icons/181.ico` |
+| `driver-manager` | `dll/cpl/hdwwiz/resources/applet.ico` |
+| `usb-creator` | `dll/cpl/hotplug/resources/1.ico` |
+| `preferences-system-network` | `dll/cpl/inetcpl/inetcpl.ico`, `dll/cpl/inetcpl/resources/inetcpl.ico` |
+| `input-gaming` | `dll/cpl/joy/joy.ico` |
+| `preferences-desktop-keyboard` | `base/applications/osk/res/osk.ico`, `dll/cpl/main/resources/keyboard.ico`, `dll/cpl/input/resources/keyboard.ico` |
+| `preferences-desktop-mouse` | `dll/cpl/main/resources/mouse.ico` |
+| `preferences-system-power` | `dll/cpl/powercfg/resources/ac.ico` |
+| `preferences-desktop-sound` | `dll/cpl/sound/res/sound.ico`, `drivers/wdm/audio/drivers/CMIDriver/cmicontrol/window.ico`, `dll/win32/shell32/res/icons/277.ico` |
+| `computer` | `dll/cpl/sysdm/resources/applet.ico` |
+| `modem` | `dll/cpl/telephon/resources/applet.ico` |
+| `preferences-system-time` | `dll/cpl/timedate/resources/applet.ico` |
+| `preferences-system-network-connection` | `dll/shellext/netshell/res/netshell.ico`, `dll/win32/shell32/res/icons/175.ico`, `dll/win32/shell32/res/icons/257.ico`, `dll/win32/shell32/res/icons/273.ico` |
+| `accessories-archiver` | `dll/shellext/zipfldr/res/zipfldr.ico` |
+| `preferences-system-bluetooth` | `dll/win32/bthci/resources/bluetooth.ico` |
+| `cairo-dock` | `dll/win32/shell32/res/icons/40.ico` |
+| `printer` | `base/shell/explorer/res/ico/102.ico`, `dll/win32/shell32/res/icons/17.ico`, `dll/win32/shell32/res/icons/38.ico`, `dll/win32/shell32/res/icons/138.ico`, `dll/win32/shell32/res/icons/139.ico`, `dll/win32/shell32/res/icons/168.ico`, `dll/win32/shell32/res/icons/245.ico`, `dll/win32/shell32/res/icons/1002.ico` |
+| `applications-internet` | `dll/win32/shell32/res/icons/14.ico`, `dll/win32/shell32/res/icons/178.ico`, `dll/win32/shell32/res/icons/244.ico` |
+| `applications-other` | `dll/win32/shell32/res/icons/20.ico`, `dll/win32/shell32/res/icons/37.ico`, `dll/win32/shell32/res/icons/326.ico` |
+| `preferences-system-search` | `dll/win32/shell32/res/icons/23.ico`, `dll/win32/shell32/res/icons/135.ico`, `dll/win32/shell32/res/icons/281.ico`, `dll/win32/shell32/res/icons/323.ico` |
+| `system-shutdown` | `dll/win32/shell32/res/icons/28.ico`, `dll/win32/shell32/res/icons/221.ico`, `dll/win32/shell32/res/icons/329.ico`, `dll/win32/shell32/res/icons/8240.ico` |
+| `system-log-out` | `dll/win32/shell32/res/icons/45.ico`, `dll/win32/shell32/res/icons/325.ico` |
+| `system-lock-screen` | `dll/win32/shell32/res/icons/48.ico` |
+| `partitionmanager` | `dll/win32/shell32/res/icons/167.ico` |
+| `applications-system` | `dll/win32/shell32/res/icons/274.ico` |
+
+## Rebuilding
+
 To rebuild the ICOs, install Pillow, NumPy and resvg-py in a Python
 environment and run:
 

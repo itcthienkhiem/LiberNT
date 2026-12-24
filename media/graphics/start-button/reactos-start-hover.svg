@@ -1,3 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
-  <g fill="#3481C5" transform="translate(3.0000 4.6290) scale(0.063882)"><rect x="0" y="60" width="88" height="296"/><rect x="0" y="268" width="299" height="88"/><rect x="108" y="0" width="299" height="89"/><rect x="319" y="0" width="88" height="296"/></g>
+  <title>KienOS mark</title>
+  <defs>
+    <linearGradient id="g0" gradientUnits="userSpaceOnUse" x1="36" y1="0" x2="96" y2="320"><stop stop-color="#5BDEF2"/><stop offset="1" stop-color="#608BFF"/></linearGradient>
+    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="146" y1="180" x2="380" y2="0"><stop stop-color="#9E6DF2"/><stop offset="1" stop-color="#F177B3"/></linearGradient>
+    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="226" y1="160" x2="392" y2="320"><stop stop-color="#F177B3"/><stop offset="1" stop-color="#FF9C75"/></linearGradient>
+    <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="116" y1="212" x2="212" y2="308"><stop stop-color="#FFD76F"/><stop offset="1" stop-color="#FF9C75"/></linearGradient>
+  </defs>
+  <g transform="translate(2.5000 4.9796) scale(0.068878)">
+    <polygon fill="url(#g0)" points="36,0 132,0 96,320 0,320"/>
+    <polygon fill="url(#g1)" points="146,156 258,0 380,0 210,196"/>
+    <polygon fill="url(#g2)" points="226,212 296,132 392,320 280,320"/>
+    <polygon fill="url(#g3)" points="116,260 164,212 212,260 164,308"/>
+  </g>
 </svg>
