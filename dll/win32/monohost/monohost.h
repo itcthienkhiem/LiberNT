@@ -236,12 +236,12 @@ extern MonoDomain* (CDECL *mono_jit_init_version)(const char *domain_name, const
 extern MonoImage* (CDECL *mono_image_open_from_module_handle)(HMODULE module_handle, char* fname, UINT has_entry_point, MonoImageOpenStatus* status);
 extern void* (CDECL *mono_marshal_get_vtfixup_ftnptr)(MonoImage *image, DWORD token, WORD type);
 extern MonoDomain* (CDECL *mono_object_get_domain)(MonoObject *obj);
+extern MonoClass* (CDECL *mono_method_get_class)(MonoMethod *method);
 extern MonoMethod* (CDECL *mono_object_get_virtual_method)(MonoObject *obj, MonoMethod *method);
 extern MonoObject* (CDECL *mono_object_new)(MonoDomain *domain, MonoClass *klass);
 extern void* (CDECL *mono_object_unbox)(MonoObject *obj);
 extern MonoType* (CDECL *mono_reflection_type_from_name)(char *name, MonoImage *image);
 extern MonoObject* (CDECL *mono_runtime_invoke)(MonoMethod *method, void *obj, void **params, MonoObject **exc);
-extern void (CDECL *mono_runtime_object_init)(MonoObject *this_obj);
 extern void (CDECL *mono_runtime_quit)(void);
 extern MonoString* (CDECL *mono_string_new)(MonoDomain *domain, const char *str);
 extern void (CDECL *mono_thread_manage)(void);

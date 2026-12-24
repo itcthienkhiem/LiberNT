@@ -1,0 +1,39 @@
+--- a/mcs/class/System/common.sources
++++ b/mcs/class/System/common.sources
+@@ -91,6 +91,7 @@
+ System.Net.Security/NegotiateStream.cs
+ System.Net.Security/RemoteCertificateValidationCallback.cs
+ System.Net.Security/SslPolicyErrors.cs
++System.Net.Security/SslSessionsCache.cs
+ 
+ System.Net.Sockets/SafeSocketHandle.cs
+ System.Net.Sockets/Socket.cs
+--- /dev/null
++++ b/mcs/class/System/System.Net.Security/SslSessionsCache.cs
+@@ -0,0 +1,9 @@
++using System.Collections;
++
++namespace System.Net.Security
++{
++	internal static class SslSessionsCache
++	{
++		static Hashtable s_CachedCreds = new Hashtable ();
++	}
++}
+--- a/mcs/class/System/ReferenceSources/SettingsSectionInternal.cs
++++ b/mcs/class/System/ReferenceSources/SettingsSectionInternal.cs
+@@ -20,6 +20,14 @@
+ 		internal readonly bool HttpListenerUnescapeRequestUrl = true;
+ 		internal readonly IPProtectionLevel IPProtectionLevel = IPProtectionLevel.Unspecified;
+ 
++		/* FIXME: responses are parsed leniently whatever the value */
++		bool useUnsafeHeaderParsing;
++
++		internal bool UseUnsafeHeaderParsing {
++			get { return useUnsafeHeaderParsing; }
++			set { useUnsafeHeaderParsing = value; }
++		}
++
+ 		internal bool UseNagleAlgorithm { get; set; }
+ 		internal bool Expect100Continue { get; set; }
+ 		internal bool CheckCertificateName { get; private set; }

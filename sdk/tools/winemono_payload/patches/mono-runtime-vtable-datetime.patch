@@ -1,0 +1,76 @@
+--- a/mono/metadata/marshal-ilgen.c
++++ b/mono/metadata/marshal-ilgen.c
+@@ -5033,7 +5033,10 @@
+ 					g_assert (to_oadate);
+ 				MONO_STATIC_POINTER_INIT_END (MonoMethod, to_oadate)
+ 
+-				mono_mb_emit_ldarg_addr (mb, argnum);
++				if (t->byref)
++					mono_mb_emit_ldarg (mb, argnum);
++				else
++					mono_mb_emit_ldarg_addr (mb, argnum);
+ 				mono_mb_emit_managed_call (mb, to_oadate, NULL);
+ 				mono_mb_emit_stloc (mb, conv_arg);
+ 			}
+@@ -5217,6 +5220,35 @@
+ 		break;
+ 
+ 	case MARSHAL_ACTION_MANAGED_CONV_IN:
++		if (klass == date_time_class) {
++			conv_arg = mono_mb_add_local (mb, m_class_get_byval_arg (klass));
++
++			if (!t->byref)
++				*conv_arg_type = double_type;
++			else if ((t->attrs & PARAM_ATTRIBUTE_OUT) && !(t->attrs & PARAM_ATTRIBUTE_IN))
++				break;
++
++			MONO_STATIC_POINTER_INIT (MonoMethod, managed_from_oadate)
++				managed_from_oadate = get_method_nofail (date_time_class, "FromOADate", 1, 0);
++				g_assert (managed_from_oadate);
++			MONO_STATIC_POINTER_INIT_END (MonoMethod, managed_from_oadate)
++
++			if (t->byref) {
++				mono_mb_emit_ldarg (mb, argnum);
++				pos = mono_mb_emit_branch (mb, CEE_BRFALSE);
++				mono_mb_emit_ldarg (mb, argnum);
++				mono_mb_emit_byte (mb, CEE_LDIND_R8);
++			} else {
++				mono_mb_emit_ldarg (mb, argnum);
++			}
++			mono_mb_emit_managed_call (mb, managed_from_oadate, NULL);
++			mono_mb_emit_stloc (mb, conv_arg);
++
++			if (t->byref)
++				mono_mb_patch_branch (mb, pos);
++			break;
++		}
++
+ 		if (mono_class_is_explicit_layout (klass) || m_class_is_blittable (klass) || m_class_is_enumtype (klass)) {
+ 			conv_arg = 0;
+ 			break;
+@@ -5254,6 +5286,25 @@
+ 		if (t->byref && (t->attrs & PARAM_ATTRIBUTE_IN) && !(t->attrs & PARAM_ATTRIBUTE_OUT))
+ 			break;
+ 
++		if (klass == date_time_class) {
++			if (!t->byref)
++				break;
++
++			MONO_STATIC_POINTER_INIT (MonoMethod, managed_to_oadate)
++				managed_to_oadate = get_method_nofail (date_time_class, "ToOADate", 0, 0);
++				g_assert (managed_to_oadate);
++			MONO_STATIC_POINTER_INIT_END (MonoMethod, managed_to_oadate)
++
++			mono_mb_emit_ldarg (mb, argnum);
++			pos2 = mono_mb_emit_branch (mb, CEE_BRFALSE);
++			mono_mb_emit_ldarg (mb, argnum);
++			mono_mb_emit_ldloc_addr (mb, conv_arg);
++			mono_mb_emit_managed_call (mb, managed_to_oadate, NULL);
++			mono_mb_emit_byte (mb, CEE_STIND_R8);
++			mono_mb_patch_branch (mb, pos2);
++			break;
++		}
++
+ 		/* Check for null */
+ 		mono_mb_emit_ldarg (mb, argnum);
+ 		pos2 = mono_mb_emit_branch (mb, CEE_BRFALSE);

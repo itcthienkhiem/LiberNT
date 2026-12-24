@@ -1,0 +1,27 @@
+--- a/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.Devices/Keyboard.vb
++++ b/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.Devices/Keyboard.vb
+@@ -50,7 +50,7 @@
+ 
+         Public ReadOnly Property CapsLock() As Boolean
+             Get
+-                Throw New NotImplementedException()
++                Return SWF.Control.IsKeyLocked(Windows.Forms.Keys.CapsLock)
+             End Get
+         End Property
+ 
+@@ -62,13 +62,13 @@
+ 
+         Public ReadOnly Property NumLock() As Boolean
+             Get
+-                Throw New NotImplementedException()
++                Return SWF.Control.IsKeyLocked(Windows.Forms.Keys.NumLock)
+             End Get
+         End Property
+ 
+         Public ReadOnly Property ScrollLock() As Boolean
+             Get
+-                Throw New NotImplementedException()
++                Return SWF.Control.IsKeyLocked(Windows.Forms.Keys.Scroll)
+             End Get
+         End Property
+ 

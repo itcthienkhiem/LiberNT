@@ -1,0 +1,12 @@
+--- a/mcs/class/System.Drawing/System.Drawing.dll.sources
++++ b/mcs/class/System.Drawing/System.Drawing.dll.sources
+@@ -31,7 +31,8 @@
+ ../../../external/corefx/src/Common/src/System/Numerics/Hashing/HashHelpers.cs
+ ../../../external/corefx/src/System.Drawing.Primitives/src/System/Drawing/Color.cs
+ ../../../external/corefx/src/Common/src/System/Drawing/KnownColorTable.cs
+-System.Drawing/ColorTranslator.cs
++../../../external/corefx/src/Common/src/System/Drawing/ColorConverterCommon.cs
++../../../external/corefx/src/System.Drawing.Common/src/System/Drawing/ColorTranslator.cs
+ System.Drawing/ComIStreamMarshaler.cs
+ System.Drawing/ComIStreamWrapper.cs
+ System.Drawing/ContentAlignment.cs

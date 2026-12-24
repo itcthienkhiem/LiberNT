@@ -34,8 +34,14 @@ if [ ! -d "$M/.git" ]; then
     git -C "$M" apply "$HERE/patches/mono-com-event-provider.patch"
     git -C "$M" apply "$HERE/patches/mono-rcw-release-iunknown.patch"
     git -C "$M" apply "$HERE/patches/mono-marshal-cleanup-unused-objects.patch"
+    git -C "$M" apply "$HERE/patches/mono-com-clients.patch"
+    git -C "$M" apply "$HERE/patches/mono-reflected-internals.patch"
+    git -C "$M" apply "$HERE/patches/mono-drawing-color-translator.patch"
+    git -C "$M" apply "$HERE/patches/mono-visualbasic-late-binding.patch"
+    git -C "$M" apply "$HERE/patches/mono-visualbasic-keyboard-locks.patch"
     git -C "$E/corefx" apply "$HERE/patches/corefx-certificatechoices.patch"
     git -C "$E/corefx" apply "$HERE/patches/corefx-pipe-end-wait-closed.patch"
+    git -C "$E/corefx" apply "$HERE/patches/corefx-color-known.patch"
 fi
 P="$W/wpf"
 if [ ! -d "$P/.git" ]; then
@@ -48,10 +54,11 @@ fi
 mkdir -p "$W/winrt" && cp "$HERE"/winrt/* "$W/winrt/"
 printf '\0\0\0\0\0\0\0\0\004\0\0\0\0\0\0\0' > "$W/winrt/ecma.pub"
 mkdir -p "$W/tlbgen" && cp "$HERE"/tlbgen/* "$W/tlbgen/"
+mkdir -p "$W/regasm" && cp "$HERE"/regasm/* "$W/regasm/"
 curl -sSL -o "$W/resx2srid.cs" https://raw.githubusercontent.com/wine-mono/wine-mono/wine-mono-11.3.0/tools/resx2srid/resx2srid.cs
 mkdir -p "$W/msi" && 7zz x -y -o"$W/msi" "$MSI" >/dev/null
 L="$M/mcs/class/lib/net_4_x-win32"; G="$W/msi/lib/mono/gac"; mkdir -p "$L" "$M/mcs/class/lib/build"
-for a in System.Configuration.Install/4.0.0.0__b03f5f7f11d50a3a/System.Configuration.Install.dll System.Windows.Forms/4.0.0.0__b77a5c561934e089/System.Windows.Forms.dll System.Drawing/4.0.0.0__b03f5f7f11d50a3a/System.Drawing.dll System.Xml/4.0.0.0__b77a5c561934e089/System.Xml.dll System.Configuration/4.0.0.0__b03f5f7f11d50a3a/System.Configuration.dll System.Core/4.0.0.0__b77a5c561934e089/System.Core.dll WineMono.Security/4.0.0.0__0738eb9f132ed756/WineMono.Security.dll System.Numerics/4.0.0.0__b77a5c561934e089/System.Numerics.dll System.Net.Http/4.0.0.0__b03f5f7f11d50a3a/System.Net.Http.dll; do cp "$G/$a" "$L/"; done
+for a in System.Configuration.Install/4.0.0.0__b03f5f7f11d50a3a/System.Configuration.Install.dll System.Windows.Forms/4.0.0.0__b77a5c561934e089/System.Windows.Forms.dll System.Drawing/4.0.0.0__b03f5f7f11d50a3a/System.Drawing.dll System.Xml/4.0.0.0__b77a5c561934e089/System.Xml.dll System.Configuration/4.0.0.0__b03f5f7f11d50a3a/System.Configuration.dll System.Core/4.0.0.0__b77a5c561934e089/System.Core.dll WineMono.Security/4.0.0.0__0738eb9f132ed756/WineMono.Security.dll System.Numerics/4.0.0.0__b77a5c561934e089/System.Numerics.dll System.Net.Http/4.0.0.0__b03f5f7f11d50a3a/System.Net.Http.dll System.Data/4.0.0.0__b77a5c561934e089/System.Data.dll System.Web/4.0.0.0__b03f5f7f11d50a3a/System.Web.dll; do cp "$G/$a" "$L/"; done
 cp "$W/msi/lib/mono/4.5/mscorlib.dll" "$L/"
 R="$W/refs/lib/mono/4.5-api"; mkdir -p "$R"
 cp "$W/msi/lib/mono/4.5/mscorlib.dll" "$R/"
@@ -107,6 +114,12 @@ cp ../lib/net_4_x-win32/mscorlib.dll /w/mscorlib.patched.dll
 cd /w/mono/mcs/class/System.Core && rm -f ../lib/net_4_x-win32/System.Core.dll
 make PROFILE=net_4_x HOST_PLATFORM=win32 ENABLE_COMPILER_SERVER=0 BCL_OPTIMIZE=1 >/w/build-core.log 2>&1 || true
 cp ../lib/net_4_x-win32/System.Core.dll /w/System.Core.patched.dll
+cd /w/mono/mcs/class/System.Drawing && rm -f ../lib/net_4_x-win32/System.Drawing.dll
+make PROFILE=net_4_x HOST_PLATFORM=win32 ENABLE_COMPILER_SERVER=0 BCL_OPTIMIZE=1 >/w/build-drawing.log 2>&1 || true
+cp ../lib/net_4_x-win32/System.Drawing.dll /w/System.Drawing.patched.dll
+cd /w/mono/mcs/class/Microsoft.VisualBasic && rm -f ../lib/net_4_x-win32/Microsoft.VisualBasic.dll
+make PROFILE=net_4_x HOST_PLATFORM=win32 ENABLE_COMPILER_SERVER=0 VBC_LOCATION=/w/mono/external/roslyn-binaries/Microsoft.Net.Compilers/3.9.0/vbc.exe >/w/build-vb.log 2>&1 || true
+cp ../lib/net_4_x-win32/Microsoft.VisualBasic.dll /w/Microsoft.VisualBasic.patched.dll
 cp "$C" /w/tlbgen/
 mcs -nologo -r:"$C" -r:System.Core.dll -out:/w/tlbgen/comshape.exe /w/tlbgen/comshape.cs
 mcs -nologo -r:"$C" -r:System.Core.dll -out:/w/tlbgen/tlbgen.exe /w/tlbgen/tlbgen.cs
@@ -115,6 +128,7 @@ mv /w/mscorlib.shaped.dll /w/mscorlib.patched.dll
 mono /w/tlbgen/tlbgen.exe /w/mscorlib.patched.dll win32 /w/mscorlib32.idl /w/tlbgen/mscorlib-com.txt
 mono /w/tlbgen/tlbgen.exe /w/mscorlib.patched.dll win64 /w/mscorlib64.idl /w/tlbgen/mscorlib-com.txt
 mono /w/mono/external/roslyn-binaries/Microsoft.Net.Compilers/3.9.0/csc.exe -nologo -noconfig -nostdlib -target:library -optimize+ -deterministic -r:/w/msi/lib/mono/4.5/mscorlib.dll -out:/w/Windows.built.dll /w/winrt/Windows.cs /w/winrt/WinRT.cs
+for p in x86 x64; do mono /w/mono/external/roslyn-binaries/Microsoft.Net.Compilers/3.9.0/csc.exe -nologo -noconfig -nostdlib -optimize+ -deterministic -langversion:5 -platform:$p -r:/w/msi/lib/mono/4.5/mscorlib.dll -r:/w/msi/lib/mono/gac/System/4.0.0.0__b77a5c561934e089/System.dll -r:/w/msi/lib/mono/gac/System.Core/4.0.0.0__b77a5c561934e089/System.Core.dll -out:/w/RegAsm.$p.built.exe /w/regasm/regasm.cs /w/regasm/typelib.cs; done
 mkdir -p /w/winrt/out
 mono /w/mono/external/roslyn-binaries/Microsoft.Net.Compilers/3.9.0/csc.exe -nologo -noconfig -nostdlib -target:library -optimize+ -deterministic -r:/w/msi/lib/mono/4.5/mscorlib.dll -publicsign -keyfile:/w/winrt/ecma.pub -out:/w/winrt/out/System.Runtime.WindowsRuntime.dll /w/winrt/WindowsRuntime.cs
 mono /w/mono/external/roslyn-binaries/Microsoft.Net.Compilers/3.9.0/csc.exe -nologo -noconfig -nostdlib -target:library -optimize+ -deterministic -r:/w/msi/lib/mono/4.5/mscorlib.dll -out:/w/winrt/out/Windows.Foundation.FoundationContract.dll /w/winrt/FoundationContract.cs /w/winrt/WinRT.cs
@@ -132,4 +146,4 @@ cd /w/wpf/src/Microsoft.DotNet.Wpf/src/WindowsBase && rm -f WindowsBase.dll
 make MONO_PREFIX=/w/refs RESX2SRID=/w/resx2srid.exe ACCESSIBILITY_DLL=/w/msi/lib/mono/gac/Accessibility/4.0.0.0__b03f5f7f11d50a3a/Accessibility.dll "LIB_REFS=$REFS" >/w/build-wb.log 2>&1
 cp WindowsBase.dll /w/WindowsBase.patched.dll'
 docker rm -f "$CN" >/dev/null
-ls -la "$W"/System.patched.dll "$W"/System.ServiceProcess.patched.dll "$W"/System.Security.patched.dll "$W"/mscorlib.patched.dll "$W"/WindowsBase.patched.dll "$W"/*.built.dll
+ls -la "$W"/System.patched.dll "$W"/System.ServiceProcess.patched.dll "$W"/System.Security.patched.dll "$W"/mscorlib.patched.dll "$W"/System.Drawing.patched.dll "$W"/Microsoft.VisualBasic.patched.dll "$W"/WindowsBase.patched.dll "$W"/*.built.dll "$W"/*.built.exe

@@ -377,6 +377,37 @@ static HRESULT RuntimeHost_Invoke(RuntimeHost *This,
     return hr;
 }
 
+static HRESULT RuntimeHost_NewObject(RuntimeHost *This, MonoDomain *domain,
+    MonoClass *klass, MonoObject **result)
+{
+    MonoMethod *method;
+    MonoObject *obj, *unused;
+    HRESULT hr;
+
+    *result = NULL;
+
+    method = mono_class_get_method_from_name(klass, ".ctor", 0);
+    if (!method || mono_method_get_class(method) != klass)
+    {
+        ERR("The class has no default constructor\n");
+        return COR_E_MEMBERACCESS;
+    }
+
+    obj = mono_object_new(domain, klass);
+    if (!obj)
+        return E_OUTOFMEMORY;
+
+    hr = RuntimeHost_DoInvoke(This, ".ctor", method, obj, NULL, &unused);
+    if (FAILED(hr))
+    {
+        ERR("The default constructor raised an exception, hr=%lx\n", hr);
+        return hr;
+    }
+
+    *result = obj;
+    return S_OK;
+}
+
 static HRESULT RuntimeHost_VirtualInvoke(RuntimeHost *This,
     const char *assemblyname, const char *namespace, const char *typename, const char *methodname,
     MonoObject *obj, void **args, int arg_count, MonoObject **result)
@@ -1589,20 +1620,7 @@ HRESULT RuntimeHost_CreateManagedInstance(RuntimeHost *This, LPCWSTR name, IUnkn
     }
 
     if (SUCCEEDED(hr))
-    {
-        obj = mono_object_new(domain, klass);
-        if (!obj)
-        {
-            ERR("Cannot allocate object of type %s\n", debugstr_w(name));
-            hr = E_FAIL;
-        }
-    }
-
-    if (SUCCEEDED(hr))
-    {
-        /* FIXME: Detect exceptions from the constructor? */
-        mono_runtime_object_init(obj);
-    }
+        hr = RuntimeHost_NewObject(This, domain, klass, &obj);
 
     if (SUCCEEDED(hr))
         hr = RuntimeHost_GetIUnknownForObject(This, obj, result);
@@ -2602,8 +2620,8 @@ HRESULT create_monodata(REFCLSID clsid, LPVOID *ppObj)
             MonoImageOpenStatus status;
             IUnknown *unk = NULL;
             void *attach_cookie;
-            char *filenameA, *ns;
-            char *classA;
+            char *filenameA, *ns, *name;
+            char *classA, *nested;
 
             hr = CLASS_E_CLASSNOTAVAILABLE;
 
@@ -2628,10 +2646,19 @@ HRESULT create_monodata(REFCLSID clsid, LPVOID *ppObj)
             }
 
             classA = WtoA(classname);
+            nested = strchr(classA, '+');
+            if (nested)
+                *nested = '\0';
             ns = strrchr(classA, '.');
-            *ns = '\0';
+            if (nested)
+                *nested = '/';
+            if (ns)
+                *ns = '\0';
+            name = ns ? ns + 1 : classA;
+            while ((nested = strchr(name, '+')))
+                *nested = '/';
 
-            klass = mono_class_from_name(image, classA, ns+1);
+            klass = mono_class_from_name(image, ns ? classA : "", name);
             free(classA);
             if (!klass)
             {
@@ -2643,8 +2670,12 @@ HRESULT create_monodata(REFCLSID clsid, LPVOID *ppObj)
             /*
              * Use the default constructor for the .NET class.
              */
-            result = mono_object_new(domain, klass);
-            mono_runtime_object_init(result);
+            hr = RuntimeHost_NewObject(host, domain, klass, &result);
+            if (FAILED(hr))
+            {
+                mono_threads_detach_coop(prev_domain, &attach_cookie);
+                goto cleanup;
+            }
 
             hr = RuntimeHost_GetIUnknownForObject(host, result, &unk);
             if (SUCCEEDED(hr))

@@ -1,0 +1,288 @@
+--- a/mono/metadata/cominterop.c
++++ b/mono/metadata/cominterop.c
+@@ -213,6 +213,8 @@
+ 
+ static GENERATE_GET_CLASS_WITH_CACHE (interface_type_attribute, "System.Runtime.InteropServices", "InterfaceTypeAttribute")
+ static GENERATE_GET_CLASS_WITH_CACHE (icustom_query_interface, "System.Runtime.InteropServices", "ICustomQueryInterface")
++static GENERATE_TRY_GET_CLASS_WITH_CACHE (param_array_attribute, "System", "ParamArrayAttribute")
++static GENERATE_TRY_GET_CLASS_WITH_CACHE (connection_point_container, "Mono.Interop", "ConnectionPointContainer")
+ static GENERATE_GET_CLASS_WITH_CACHE (com_visible_attribute, "System.Runtime.InteropServices", "ComVisibleAttribute")
+ static GENERATE_GET_CLASS_WITH_CACHE (com_event_interface_attribute, "System.Runtime.InteropServices", "ComEventInterfaceAttribute")
+ static GENERATE_GET_CLASS_WITH_CACHE (com_default_interface_attribute, "System.Runtime.InteropServices", "ComDefaultInterfaceAttribute")
+@@ -2727,8 +2729,48 @@
+ 	return ret;
+ }
+ 
++static MonoClass*
++cominterop_get_dispatch_class (MonoClass *klass)
++{
++	ERROR_DECL (error);
++	MonoClass *ret = NULL;
++	gboolean no_class_interface = FALSE;
++
++	MonoCustomAttrInfo *cinfo = mono_custom_attrs_from_class_checked (klass, error);
++	mono_error_assert_ok (error);
++	if (cinfo) {
++		MonoReflectionComDefaultInterfaceAttribute *def_attr = (MonoReflectionComDefaultInterfaceAttribute *)
++			mono_custom_attrs_get_attr_checked (cinfo, mono_class_get_com_default_interface_attribute_class (), error);
++		mono_error_assert_ok (error);
++		if (def_attr && def_attr->type && def_attr->type->type->type == MONO_TYPE_CLASS)
++			ret = mono_type_get_class_internal (def_attr->type->type);
++
++		MonoClassInterfaceAttribute *class_attr = (MonoClassInterfaceAttribute *)
++			mono_custom_attrs_get_attr_checked (cinfo, mono_class_get_class_interface_attribute_class (), error);
++		mono_error_assert_ok (error);
++		no_class_interface = class_attr && class_attr->intType == 0;
++
++		if (!cinfo->cached)
++			mono_custom_attrs_free (cinfo);
++	}
++
++	for (MonoClass *iter = klass; no_class_interface && !ret && iter; iter = m_class_get_parent (iter)) {
++		for (guint16 i = 0; i < m_class_get_interface_count (iter); i++) {
++			MonoClass *iface = m_class_get_interfaces (iter) [i];
++			if (cominterop_com_visible (iface)) {
++				ret = iface;
++				break;
++			}
++		}
++	}
++
++	if (!ret || !mono_class_is_interface (ret) || cominterop_get_com_slot_begin (ret) < 7)
++		return klass;
++	return ret;
++}
++
+ static gboolean
+-cominterop_get_method_dispid_attr (MonoMethod* method, gint32* dispid)
++cominterop_get_method_dispid_attr (MonoMethod* method, MonoProperty* prop, gint32* dispid)
+ {
+ 	ERROR_DECL (error);
+ 	gboolean ret = FALSE;
+@@ -2740,7 +2782,7 @@
+ 
+ 	MONO_STATIC_POINTER_INIT_END (MonoClass, ComDispIdAttribute)
+ 
+-	cinfo = mono_custom_attrs_from_method_checked (method, error);
++	cinfo = prop ? mono_custom_attrs_from_property_checked (method->klass, prop, error) : mono_custom_attrs_from_method_checked (method, error);
+ 	mono_error_assert_ok (error);
+ 	if (cinfo) {
+ 		MonoObject *result = mono_custom_attrs_get_attr_checked (cinfo, ComDispIdAttribute, error);
+@@ -2753,7 +2795,7 @@
+ 			mono_custom_attrs_free (cinfo);
+ 	}
+ 
+-	return ret;
++	return !ret && prop ? cominterop_get_method_dispid_attr (method, NULL, dispid) : ret;
+ }
+ 
+ static gboolean
+@@ -2980,7 +3022,7 @@
+ 		if (start_slot >= 7) {
+ 			gboolean is_dispatch_iface = FALSE;
+ 			if (iface == mono_class_get_idispatch_class ()) {
+-				iface = (itf == mono_class_get_idispatch_class ()) ? klass : itf;
++				iface = (itf == mono_class_get_idispatch_class ()) ? cominterop_get_dispatch_class (klass) : itf;
+ 				is_dispatch_iface = TRUE;
+ 			}
+ 
+@@ -3152,8 +3194,8 @@
+ 			else
+ 				methods [i].type = ccw_method_method;
+ 
+-			if (!cominterop_get_method_dispid_attr (method, &methods [i].dispid))
+-				methods [i].dispid = 0x60000000 | ((depth - methods [i].dispid) << 16) | j;
++			if (!cominterop_get_method_dispid_attr (method, prop, &methods [i].dispid))
++				methods [i].dispid = mono_class_is_interface (iface) ? 0x60000000 | ((depth - methods [i].dispid) << 16) | j : 0x60020000 | i;
+ 		}
+ 
+ 		/* Make sure that property set methods have the same dispid as the get methods */
+@@ -3539,6 +3581,41 @@
+ 	return result;
+ }
+ 
++static const guint8 cominterop_iid_connection_point_container [16] = {
++	0x84, 0xB2, 0x96, 0xB1, 0xB4, 0xBA, 0x1A, 0x10, 0xB6, 0x9C, 0x00, 0xAA, 0x00, 0x34, 0x1D, 0x07
++};
++
++static int
++cominterop_ccw_get_connection_points (MonoObjectHandle object, gpointer *ppv)
++{
++	MONO_REQ_GC_UNSAFE_MODE;
++	HANDLE_FUNCTION_ENTER ();
++	ERROR_DECL (error);
++	int result = MONO_E_NOINTERFACE;
++	MonoClass *klass = mono_class_try_get_connection_point_container_class ();
++	MonoMethod *get = NULL;
++
++	if (klass) {
++		get = mono_class_get_method_from_name_checked (klass, "Get", 1, 0, error);
++		mono_error_assert_ok (error);
++	}
++	if (get) {
++		gpointer params [1] = { MONO_HANDLE_RAW (object) };
++		MonoObjectHandle container = MONO_HANDLE_NEW (MonoObject, mono_runtime_invoke_checked (get, NULL, params, error));
++
++		if (is_ok (error))
++			*ppv = cominterop_get_ccw_checked (container, m_class_get_interfaces (klass) [0], error);
++		if (is_ok (error)) {
++			cominterop_ccw_addref_impl ((MonoCCWInterface *)*ppv);
++			result = MONO_S_OK;
++		} else {
++			mono_error_cleanup (error);
++			*ppv = NULL;
++		}
++	}
++	HANDLE_FUNCTION_RETURN_VAL (result);
++}
++
+ static int STDCALL 
+ cominterop_ccw_queryinterface_impl (MonoCCWInterface* ccwe, const guint8* riid, gpointer* ppv)
+ {
+@@ -3561,7 +3638,8 @@
+ 		mono_thread_attach_external_native_thread (mono_get_root_domain (), FALSE);
+ 
+ 	/* handle IUnknown special */
+-	if (cominterop_class_guid_equal (riid, mono_class_get_iunknown_class ())) {
++	if (klass != mono_class_try_get_connection_point_container_class () &&
++	    cominterop_class_guid_equal (riid, mono_class_get_iunknown_class ())) {
+ 		*ppv = cominterop_get_ccw_checked (object, mono_class_get_iunknown_class (), error);
+ 		mono_error_assert_ok (error);
+ 		/* remember to addref on QI */
+@@ -3651,6 +3729,9 @@
+ 		return MONO_S_OK;
+ 	}
+ 
++	if (0 == memcmp (riid, cominterop_iid_connection_point_container, sizeof (cominterop_iid_connection_point_container)))
++		return cominterop_ccw_get_connection_points (object, ppv);
++
+ 	return MONO_E_NOINTERFACE;
+ }
+ 
+@@ -3786,6 +3867,28 @@
+ 	return result;
+ }
+ 
++static gboolean
++cominterop_is_vararg (MonoMethod *method, MonoMethodSignature *sig, MonoError *error)
++{
++	gboolean result = FALSE;
++	MonoClass *attribute = mono_class_try_get_param_array_attribute_class ();
++	MonoType *last;
++
++	if (!attribute || !sig->param_count)
++		return FALSE;
++	last = sig->params [sig->param_count - 1];
++	if (last->byref || last->type != MONO_TYPE_SZARRAY || last->data.klass != mono_defaults.object_class)
++		return FALSE;
++
++	MonoCustomAttrInfo *cinfo = mono_custom_attrs_from_param_checked (method, sig->param_count, error);
++	if (cinfo) {
++		result = mono_custom_attrs_has_attr (cinfo, attribute);
++		if (!cinfo->cached)
++			mono_custom_attrs_free (cinfo);
++	}
++	return result;
++}
++
+ static int STDCALL
+ cominterop_ccw_invoke_impl (MonoCCWInterface* ccwe, gint32 dispIdMember, gpointer riid, guint32 lcid,
+ 			    guint16 wFlags, DISPPARAMS* pDispParams, VARIANT* pVarResult,
+@@ -3794,7 +3897,8 @@
+ 	MONO_REQ_GC_UNSAFE_MODE;
+ 	int ret = MONO_S_OK;
+ 	VARIANT* argmap_stack_buf [8], **argmap = argmap_stack_buf;
+-	guint32 i, arg, argpos, argc, named_argc;
++	guint32 i, arg, argpos, argc, named_argc, slots;
++	gboolean vararg = FALSE;
+ 	MonoMethodSignature* sig;
+ 	MonoMethod* method;
+ 	gboolean setter;
+@@ -3841,21 +3945,28 @@
+ 
+ 	/* Invoke always uses the managed signature, regardless of PreserveSig */
+ 	argc = pDispParams->cArgs;
+-	if (argc != sig->param_count)
++	if (argc > sig->param_count) {
++		ERROR_DECL (error);
++		vararg = !setter && cominterop_is_vararg (method, sig, error);
++		mono_error_cleanup (error);
++	}
++	if (setter ? argc != sig->param_count : argc > sig->param_count && !vararg)
+ 		return MONO_E_DISP_E_BADPARAMCOUNT;
+ 	for (i = 0; i < named_argc; i++) {
+-		if (pDispParams->rgdispidNamedArgs [i] >= argc) {
++		if (pDispParams->rgdispidNamedArgs [i] < 0 || pDispParams->rgdispidNamedArgs [i] >= sig->param_count) {
+ 			if (puArgErr)
+ 				*puArgErr = i;
+-			return MONO_E_DISP_E_PARAMNOTFOUND;
++			return MONO_E_DISP_E_MEMBERNOTFOUND;
+ 		}
+ 	}
+ 	if (sig->ret->byref)
+ 		return 0x8013151a;  /* COR_E_MEMBERACCESS */
+ 
+-	if (argc > sizeof (argmap_stack_buf) / sizeof (argmap_stack_buf [0]))
+-		argmap = (VARIANT**)g_malloc (argc * sizeof(*argmap));
+-	memset (argmap, 0, argc * sizeof (*argmap));
++	/* the entry after the last argument stays NULL */
++	slots = MAX (argc, sig->param_count) + 1;
++	if (slots > sizeof (argmap_stack_buf) / sizeof (argmap_stack_buf [0]))
++		argmap = (VARIANT**)g_malloc (slots * sizeof(*argmap));
++	memset (argmap, 0, slots * sizeof (*argmap));
+ 
+ 	for (i = 0; i < argc; i++) {
+ 		if (i < named_argc) {
+@@ -5094,6 +5205,16 @@
+ #endif
+ 
+ 
++static guint32
++cominterop_array_vt_from_class (MonoClass *klass)
++{
++	guint32 vt = vt_from_class (klass);
++
++	if (vt == VT_DISPATCH && !MONO_CLASS_IS_INTERFACE_INTERNAL (klass))
++		return VT_UNKNOWN;
++	return vt;
++}
++
+ gpointer
+ mono_marshal_safearray_from_array_impl (MonoArrayHandle rarray, guint32 vt, MonoError *error)
+ {
+@@ -5107,7 +5228,7 @@
+ 
+ 	guint32 i, d, dim = m_class_get_rank (mono_object_class (array));
+ 	if (vt == 0)
+-		vt = vt_from_class (m_class_get_element_class (mono_object_class (array)));
++		vt = cominterop_array_vt_from_class (m_class_get_element_class (mono_object_class (array)));
+ 	bnd = (SAFEARRAYBOUND*)g_malloc (dim * (sizeof (*bnd) + sizeof (*idx)));
+ 	idx = (glong*)(bnd + dim);
+ 
+@@ -5160,7 +5281,7 @@
+ 		if (mono_marshal_safearray_get_value_internal (safearray, idx, &val) >= 0) {
+ 			gpointer arg [1] = { &i };
+ 			MonoObject* obj = mono_runtime_invoke_checked (get_value, (MonoObject*)array, arg, error);
+-			if (mono_error_set_pending_exception (error)) {
++			if (!is_ok (error)) {
+ 				ves_icall_System_Variant_SafeArrayDestroyInternal (safearray, error);
+ 				safearray = NULL;
+ 				goto leave;
+@@ -5168,7 +5289,7 @@
+ 
+ 			gpointer args [3] = { obj, &vt, &val };
+ 			mono_runtime_invoke_checked (set_value_at, NULL, args, error);
+-			if (mono_error_set_pending_exception (error)) {
++			if (!is_ok (error)) {
+ 				ves_icall_System_Variant_SafeArrayDestroyInternal (safearray, error);
+ 				safearray = NULL;
+ 				goto leave;
+@@ -5195,7 +5316,7 @@
+ 	MonoClass* eclass = m_class_get_element_class (mono_handle_class (rarray));
+ 	guint32 vt;
+ 
+-	*ref_vt = vt = vt_from_class (eclass);
++	*ref_vt = vt = cominterop_array_vt_from_class (eclass);
+ 
+ 	return mono_marshal_safearray_from_array_impl (rarray, vt, error);
+ }

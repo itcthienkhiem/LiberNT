@@ -7,7 +7,8 @@
 #   assemblies rebuilt from patches/ (build_assemblies.sh, docker) and the runtime DLLs rebuilt
 #   from patches/mono-runtime-*.patch (build_runtime.sh, docker) swapped into image.cab, and
 #   the Windows Runtime projection built from winrt/ added next to mscorlib, and the mscorlib type
-#   library exported by tlbgen/ installed and registered like the .NET Framework one.
+#   library exported by tlbgen/ installed and registered like the .NET Framework one, and the
+#   assembly registration tool built from regasm/ added to the .NET Framework directories.
 # The MSI is rewritten with gcab and msibuild (msitools).
 
 import argparse
@@ -28,6 +29,8 @@ UPSTREAM = {
 ASSEMBLIES = {
     "mscorlib": "lib\\mono\\4.5\\mscorlib.dll",
     "System": "lib\\mono\\gac\\System\\4.0.0.0__b77a5c561934e089\\System.dll",
+    "System.Drawing": "lib\\mono\\gac\\System.Drawing\\4.0.0.0__b03f5f7f11d50a3a\\System.Drawing.dll",
+    "Microsoft.VisualBasic": "lib\\mono\\gac\\Microsoft.VisualBasic\\10.0.0.0__b03f5f7f11d50a3a\\Microsoft.VisualBasic.dll",
     "System.Core": "lib\\mono\\gac\\System.Core\\4.0.0.0__b77a5c561934e089\\System.Core.dll",
     "System.Security": "lib\\mono\\gac\\System.Security\\4.0.0.0__b03f5f7f11d50a3a\\System.Security.dll",
     "System.ServiceProcess": "lib\\mono\\gac\\System.ServiceProcess\\4.0.0.0__b03f5f7f11d50a3a\\System.ServiceProcess.dll",
@@ -48,22 +51,38 @@ TYPELIBS = {
     32: ("Framework\\v4.0.30319\\mscorlib.tlb", "mscorlib-tlb", "mscorlib.tlb"),
     64: ("Framework64\\v4.0.30319\\mscorlib.tlb", "mscorlib-tlb64", "mscorlib.tlb"),
 }
+REGASM = {
+    "Framework\\v2.0.50727\\RegAsm.exe": ("regasm-v2", "RegAsm.x86.built.exe"),
+    "Framework\\v4.0.30319\\RegAsm.exe": ("regasm-v4", "RegAsm.x86.built.exe"),
+    "Framework64\\v2.0.50727\\RegAsm.exe": ("regasm64-v2", "RegAsm.x64.built.exe"),
+    "Framework64\\v4.0.30319\\RegAsm.exe": ("regasm64-v4", "RegAsm.x64.built.exe"),
+}
 MSCORLIB_TYPELIB = "TypeLib\\{BED7F4EA-1A96-11D2-8F08-00A0C9A6186D}\\2.4"
 TABLE_ROWS = {
     "Directory": [
         ["NETFX", "WindowsFolder", "netfx|Microsoft.NET"],
         ["NETFX|Framework", "NETFX", "FRAMEW~1|Framework"],
+        ["NETFX|Framework|v2.0.50727", "NETFX|Framework", "V20507~1|v2.0.50727"],
         ["NETFX|Framework|v4.0.30319", "NETFX|Framework", "V40303~1|v4.0.30319"],
         ["NETFX|Framework64", "NETFX", "FRAMEW~2|Framework64"],
+        ["NETFX|Framework64|v2.0.50727", "NETFX|Framework64", "V20507~1|v2.0.50727"],
         ["NETFX|Framework64|v4.0.30319", "NETFX|Framework64", "V40303~1|v4.0.30319"],
     ],
     "Component": [
         ["mscorlib-tlb", "{24C30574-2647-50BB-BD6C-DCF531ECA25E}", "NETFX|Framework|v4.0.30319", "0", "", TYPELIBS[32][0]],
         ["mscorlib-tlb64", "{77435B6F-1AD8-5EA6-B08F-C0781C1E4199}", "NETFX|Framework64|v4.0.30319", "0", "VersionNT64", TYPELIBS[64][0]],
+        ["regasm-v2", "{9E840B61-7164-4A34-B114-E40953F01525}", "NETFX|Framework|v2.0.50727", "0", "", "Framework\\v2.0.50727\\RegAsm.exe"],
+        ["regasm-v4", "{4DFEBC7C-2909-4A96-B6B9-DE10F5AE4B61}", "NETFX|Framework|v4.0.30319", "0", "", "Framework\\v4.0.30319\\RegAsm.exe"],
+        ["regasm64-v2", "{125ACECD-E3E9-4565-A446-A7155025ECE0}", "NETFX|Framework64|v2.0.50727", "0", "VersionNT64", "Framework64\\v2.0.50727\\RegAsm.exe"],
+        ["regasm64-v4", "{3CAACEC0-0D21-4B1D-8C59-C69D9C1A4B3B}", "NETFX|Framework64|v4.0.30319", "0", "VersionNT64", "Framework64\\v4.0.30319\\RegAsm.exe"],
     ],
     "FeatureComponents": [
         ["wine_mono", "mscorlib-tlb"],
         ["wine_mono", "mscorlib-tlb64"],
+        ["wine_mono", "regasm-v2"],
+        ["wine_mono", "regasm-v4"],
+        ["wine_mono", "regasm64-v2"],
+        ["wine_mono", "regasm64-v4"],
     ],
     "InstallExecuteSequence": [
         ["RemoveRegistryValues", "", "650"],
@@ -227,6 +246,7 @@ def main():
     replacements = {key: build / f"{name}.patched.dll" for name, key in ASSEMBLIES.items()}
     replacements.update({key: runtime / f"libmono-2.0-{arch}.patched.dll" for arch, key in RUNTIMES.items()})
     additions = {key: (component, filename, build / built) for built, (key, component, filename) in ADDITIONS.items()}
+    additions.update({key: (component, "RegAsm.exe", build / built) for key, (component, built) in REGASM.items()})
     root = Path(__file__).resolve().parents[3]
     includes = [f"-I{root / 'sdk' / 'include' / 'psdk'}", f"-I{root / 'sdk' / 'include' / 'reactos'}"]
     typelib = args.work / "typelib"

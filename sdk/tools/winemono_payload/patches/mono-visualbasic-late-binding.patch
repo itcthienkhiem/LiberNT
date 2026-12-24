@@ -1,0 +1,239 @@
+--- a/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic/Strings.vb
++++ b/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic/Strings.vb
+@@ -34,6 +34,7 @@
+ Imports System.Text
+ Imports System.Threading
+ Imports System.Globalization
++Imports System.Reflection
+ Imports Microsoft.VisualBasic
+ Imports Microsoft.VisualBasic.CompilerServices
+ 
+@@ -786,6 +787,44 @@
+             Return GetSize(Expression)
+         End Function
+ 
++        Private Shared Function GetFieldSize(ByVal fieldType As Type) As Integer
++            Select Case Type.GetTypeCode(fieldType)
++                Case TypeCode.Byte, TypeCode.SByte
++                    Return 1
++                Case TypeCode.Boolean, TypeCode.Char, TypeCode.Int16, TypeCode.UInt16
++                    Return 2
++                Case TypeCode.Int32, TypeCode.UInt32, TypeCode.Single, TypeCode.String
++                    Return 4
++                Case TypeCode.Int64, TypeCode.UInt64, TypeCode.Double, TypeCode.DateTime
++                    Return 8
++                Case TypeCode.Decimal
++                    Return 16
++            End Select
++            If fieldType.IsArray Then
++                Return 4
++            End If
++            If Not fieldType.IsValueType OrElse fieldType.IsPrimitive Then
++                Throw New ArgumentException
++            End If
++            Return GetRecordSize(fieldType)
++        End Function
++
++        Private Shared Function GetRecordSize(ByVal recordType As Type) As Integer
++            Dim size As Integer = 0
++            For Each field As FieldInfo In recordType.GetFields(BindingFlags.Instance Or BindingFlags.Public)
++                Dim fixedString As VBFixedStringAttribute = DirectCast(Attribute.GetCustomAttribute(field, GetType(VBFixedStringAttribute)), VBFixedStringAttribute)
++                Dim fixedArray As VBFixedArrayAttribute = DirectCast(Attribute.GetCustomAttribute(field, GetType(VBFixedArrayAttribute)), VBFixedArrayAttribute)
++                If field.FieldType Is GetType(String) AndAlso Not fixedString Is Nothing Then
++                    size += fixedString.Length
++                ElseIf field.FieldType.IsArray AndAlso Not fixedArray Is Nothing Then
++                    size += fixedArray.Length * GetFieldSize(field.FieldType.GetElementType())
++                Else
++                    size += GetFieldSize(field.FieldType)
++                End If
++            Next
++            Return size
++        End Function
++
+         Private Shared Function GetSize(ByVal Expression As Object) As Integer
+             If Expression Is Nothing Then
+                 Return 0
+@@ -805,7 +844,7 @@
+                 Case TypeCode.DBNull
+                     Throw New InvalidCastException
+                 Case TypeCode.Decimal
+-                    Return 8
++                    Return 16
+                 Case TypeCode.Double
+                     Return 8
+                 Case TypeCode.Empty
+@@ -817,7 +856,14 @@
+                 Case TypeCode.Int64
+                     Return 8
+                 Case TypeCode.Object
+-                    Throw New InvalidCastException
++                    Dim characters() As Char = TryCast(Expression, Char())
++                    If Not characters Is Nothing Then
++                        Return characters.Length
++                    End If
++                    If Not Expression.GetType().IsValueType Then
++                        Throw New InvalidCastException
++                    End If
++                    Return GetRecordSize(Expression.GetType())
+                 Case TypeCode.SByte
+                     Return 1
+                 Case TypeCode.Single
+--- a/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/Conversions.vb
++++ b/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/Conversions.vb
+@@ -30,6 +30,7 @@
+ 
+ Imports System
+ Imports System.Globalization
++Imports System.Reflection
+ 
+ Namespace Microsoft.VisualBasic.CompilerServices
+     <System.ComponentModel.EditorBrowsable(ComponentModel.EditorBrowsableState.Never)> _
+@@ -38,12 +39,45 @@
+             'Nobody should see constructor
+         End Sub
+         Public Shared Function ChangeType(ByVal Expression As Object, ByVal TargetType As Type) As Object
++            If Expression Is Nothing Then
++                If TargetType.IsValueType Then
++                    Return Activator.CreateInstance(TargetType)
++                End If
++                Return Nothing
++            End If
+             If (TargetType.IsInstanceOfType(Expression)) Then
+                 Return Expression
+             End If
++            If TargetType.IsEnum Then
++                Return [Enum].ToObject(TargetType, ChangeType(Expression, [Enum].GetUnderlyingType(TargetType)))
++            End If
++            Dim conversionOperator As MethodInfo = FindOperator(Expression.GetType(), TargetType)
++            If Not conversionOperator Is Nothing Then
++                Return conversionOperator.Invoke(Nothing, New Object() {Expression})
++            End If
+             Return System.Convert.ChangeType(Expression, TargetType, CultureInfo.CurrentCulture)
+         End Function
+ 
++        Friend Shared Function FindOperator(ByVal SourceType As Type, ByVal TargetType As Type) As MethodInfo
++            If Type.GetTypeCode(SourceType) <> TypeCode.Object AndAlso Type.GetTypeCode(TargetType) <> TypeCode.Object Then
++                Return Nothing
++            End If
++
++            For Each name As String In New String() {"op_Implicit", "op_Explicit"}
++                For Each owner As Type In New Type() {SourceType, TargetType}
++                    For Each method As MethodInfo In owner.GetMethods(BindingFlags.Public Or BindingFlags.Static)
++                        If method.Name = name AndAlso method.ReturnType Is TargetType Then
++                            Dim parameters() As ParameterInfo = method.GetParameters()
++                            If parameters.Length = 1 AndAlso parameters(0).ParameterType Is SourceType Then
++                                Return method
++                            End If
++                        End If
++                    Next
++                Next
++            Next
++            Return Nothing
++        End Function
++
+         Public Shared Function FromCharAndCount(ByVal Value As Char, ByVal Count As Integer) As String
+             If (Count < 0) Then
+                 Throw New ArgumentException("Count")
+@@ -125,6 +159,13 @@
+             Return DoubleType.FromString(Value)
+         End Function
+         Public Shared Function ToGenericParameter(Of T)(ByVal Value As Object) As T
++            If Value Is Nothing Then
++                Return Nothing
++            End If
++            Dim target As Type = GetType(T)
++            If Not target.IsEnum AndAlso Type.GetTypeCode(target) <> TypeCode.Object Then
++                Value = ChangeType(Value, target)
++            End If
+             Return DirectCast(Value, T)
+         End Function
+         Public Shared Function ToInteger(ByVal Value As Object) As Integer
+--- a/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/LateBinder.vb
++++ b/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/LateBinder.vb
+@@ -81,6 +81,8 @@
+             Public oargs() As Object
+         End Class
+ 
++        Private boundState As BState
++
+         Public Shared Function GetStateInstance() As Object
+             Return New BState
+         End Function
+@@ -122,6 +124,7 @@
+ 			End If
+ 
+             state = GetStateInstance()
++            boundState = CType(state, BState)
+             CType(state, BState).oargs = CType(args.Clone(), Object())
+ 
+             Dim matchExists As Boolean = False
+@@ -245,8 +248,7 @@
+                                         Dim arr As Array = CType(clone(reverseMapping), Array)
+                                         Array.Copy(arr, CType(oargs(i), Array), arr.Length)
+                                         args(i) = oargs(i)
+-                                    ElseIf oargs(i).GetType().IsPrimitive Then
+-                                        'primitives passed by ref should be updated
++                                    Else
+                                         args(i) = clone(reverseMapping)
+                                     End If
+                                 End If
+@@ -265,6 +267,21 @@
+ 
+         End Sub
+ 
++        Friend Sub UpdateCopyBack(ByVal copyBack() As Boolean)
++            If copyBack Is Nothing OrElse boundState Is Nothing OrElse boundState.parameters Is Nothing Then
++                Return
++            End If
++            For i As Integer = 0 To copyBack.Length - 1
++                Dim position As Integer = i
++                If Not boundState.mapping Is Nothing AndAlso i < boundState.mapping.Length Then
++                    position = boundState.mapping(i)
++                End If
++                If position >= boundState.parameters.Length OrElse Not boundState.parameters(position).ParameterType.IsByRef Then
++                    copyBack(i) = False
++                End If
++            Next
++        End Sub
++
+         Public Overrides Function SelectMethod(ByVal bindingAttr As System.Reflection.BindingFlags, _
+                                                 ByVal match() As System.Reflection.MethodBase, _
+                                                 ByVal types() As System.Type, _
+@@ -466,6 +483,11 @@
+                 type1 = type1.GetElementType()
+             End If
+ 
++            Dim conversionOperator As MethodInfo = Conversions.FindOperator(type1, type2)
++            If Not conversionOperator Is Nothing Then
++                Return conversionOperator.Invoke(Nothing, New Object() {value})
++            End If
++
+             If type1.IsPrimitive And type2.IsPrimitive Then
+                 Select Case Type.GetTypeCode(type2)
+                     Case TypeCode.Boolean
+@@ -1057,6 +1079,14 @@
+             Dim typeCode1 As TypeCode = Type.GetTypeCode(type1)
+             Dim typeCode2 As TypeCode = Type.GetTypeCode(type2)
+ 
++            Dim conversionOperator As MethodInfo = Conversions.FindOperator(type1, type2)
++            If Not conversionOperator Is Nothing Then
++                If conversionOperator.Name = "op_Implicit" Then
++                    Return TypeConversion.Widening
++                End If
++                Return TypeConversion.Narrowing
++            End If
++
+             If type1.IsPrimitive And type2.IsEnum Then
+                 Return TypeConversion.Narrowing
+             ElseIf type1.IsEnum And type2.IsPrimitive Then
+--- a/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/LateBinding.vb
++++ b/mcs/class/Microsoft.VisualBasic/Microsoft.VisualBasic.CompilerServices/LateBinding.vb
+@@ -163,6 +163,8 @@
+                 Dim lb As LateBinder = New LateBinder
+                 Dim result As Object = realType.InvokeMember(name, flags, lb, o, args, Nothing, CultureInfo.CurrentCulture, paramnames)
+ 
++                lb.UpdateCopyBack(CopyBack)
++
+                 If (lb.WasIncompleteInvocation) Then
+                     result = lb.InvokeNext.Invoke(result, lb.InvokeNextArgs)
+                 End If

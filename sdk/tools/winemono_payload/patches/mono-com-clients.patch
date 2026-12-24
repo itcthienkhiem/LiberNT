@@ -1,0 +1,1043 @@
+--- a/mcs/class/corlib/corlib.dll.sources
++++ b/mcs/class/corlib/corlib.dll.sources
+@@ -39,6 +39,7 @@
+ Mono/SafeStringMarshal.cs
+ Mono/DataConverter.cs
+ Mono.Interop/ComInteropProxy.cs
++Mono.Interop/ConnectionPoints.cs
+ Mono.Interop/IDispatch.cs
+ Mono.Interop/IUnknown.cs
+ ../Mono.Security/Mono.Math/BigInteger.cs
+--- /dev/null
++++ b/mcs/class/corlib/Mono.Interop/ConnectionPoints.cs
+@@ -0,0 +1,706 @@
++/*
++ * PROJECT:     LiberNT Wine Mono payload
++ * LICENSE:     MIT (https://spdx.org/licenses/MIT)
++ * PURPOSE:     COM connection points of managed objects
++ * COPYRIGHT:   Copyright 2026 LiberNT
++ */
++
++#if !FULL_AOT_RUNTIME && FEATURE_COMINTEROP
++using System;
++using System.Collections.Generic;
++using System.Reflection;
++using System.Reflection.Emit;
++using System.Runtime.CompilerServices;
++using System.Runtime.InteropServices;
++using System.Threading;
++
++namespace Mono.Interop
++{
++	[ComImport]
++	[Guid ("B196B284-BAB4-101A-B69C-00AA00341D07")]
++	[InterfaceType (ComInterfaceType.InterfaceIsIUnknown)]
++	internal interface INativeConnectionPointContainer
++	{
++		[PreserveSig]
++		int EnumConnectionPoints (IntPtr result);
++		[PreserveSig]
++		int FindConnectionPoint (IntPtr iid, IntPtr result);
++	}
++
++	[ComImport]
++	[Guid ("B196B286-BAB4-101A-B69C-00AA00341D07")]
++	[InterfaceType (ComInterfaceType.InterfaceIsIUnknown)]
++	internal interface INativeConnectionPoint
++	{
++		[PreserveSig]
++		int GetConnectionInterface (IntPtr iid);
++		[PreserveSig]
++		int GetConnectionPointContainer (IntPtr result);
++		[PreserveSig]
++		int Advise (IntPtr sink, IntPtr cookie);
++		[PreserveSig]
++		int Unadvise (int cookie);
++		[PreserveSig]
++		int EnumConnections (IntPtr result);
++	}
++
++	[ComImport]
++	[Guid ("B196B285-BAB4-101A-B69C-00AA00341D07")]
++	[InterfaceType (ComInterfaceType.InterfaceIsIUnknown)]
++	internal interface INativeEnumConnectionPoints
++	{
++		[PreserveSig]
++		int Next (int count, IntPtr items, IntPtr fetched);
++		[PreserveSig]
++		int Skip (int count);
++		[PreserveSig]
++		int Reset ();
++		[PreserveSig]
++		int Clone (IntPtr result);
++	}
++
++	[ComImport]
++	[Guid ("B196B287-BAB4-101A-B69C-00AA00341D07")]
++	[InterfaceType (ComInterfaceType.InterfaceIsIUnknown)]
++	internal interface INativeEnumConnections
++	{
++		[PreserveSig]
++		int Next (int count, IntPtr items, IntPtr fetched);
++		[PreserveSig]
++		int Skip (int count);
++		[PreserveSig]
++		int Reset ();
++		[PreserveSig]
++		int Clone (IntPtr result);
++	}
++
++	internal static class ComResult
++	{
++		internal const int Ok = 0;
++		internal const int False = 1;
++		internal const int Pointer = unchecked ((int) 0x80004003);
++		internal const int InvalidArgument = unchecked ((int) 0x80070057);
++		internal const int NoConnection = unchecked ((int) 0x80040200);
++		internal const int CannotConnect = unchecked ((int) 0x80040202);
++		internal const int Exception = unchecked ((int) 0x80020009);
++	}
++
++	internal sealed class ConnectionPointContainer : INativeConnectionPointContainer, ICustomQueryInterface
++	{
++		static readonly ConditionalWeakTable<object, ConnectionPointContainer> containers = new ConditionalWeakTable<object, ConnectionPointContainer> ();
++
++		readonly object owner;
++		readonly ConnectionPoint [] points;
++
++		ConnectionPointContainer (object owner)
++		{
++			var sources = new List<Type> ();
++
++			this.owner = owner;
++			for (Type type = owner.GetType (); type != null; type = type.BaseType) {
++				foreach (ComSourceInterfacesAttribute attribute in type.GetCustomAttributes (typeof (ComSourceInterfacesAttribute), false)) {
++					foreach (string name in attribute.Value.Split (new [] { '\0' }, StringSplitOptions.RemoveEmptyEntries)) {
++						Type source = type.Assembly.GetType (name, false) ?? Type.GetType (name, false);
++
++						if (source != null && !sources.Contains (source))
++							sources.Add (source);
++					}
++				}
++			}
++
++			points = new ConnectionPoint [sources.Count];
++			for (int i = 0; i < points.Length; i++)
++				points [i] = new ConnectionPoint (this, owner, sources [i]);
++		}
++
++		internal static object Get (object owner)
++		{
++			return containers.GetValue (owner, key => new ConnectionPointContainer (key));
++		}
++
++		CustomQueryInterfaceResult ICustomQueryInterface.GetInterface (ref Guid iid, out IntPtr result)
++		{
++			result = IntPtr.Zero;
++			if (iid == typeof (INativeConnectionPointContainer).GUID)
++				return CustomQueryInterfaceResult.NotHandled;
++
++			IntPtr unknown = Marshal.GetIUnknownForObject (owner);
++
++			try {
++				return Marshal.QueryInterface (unknown, ref iid, out result) >= 0 ?
++					CustomQueryInterfaceResult.Handled : CustomQueryInterfaceResult.Failed;
++			} finally {
++				Marshal.Release (unknown);
++			}
++		}
++
++		int INativeConnectionPointContainer.EnumConnectionPoints (IntPtr result)
++		{
++			if (result == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (new ConnectionPointEnumerator (points, 0), typeof (INativeEnumConnectionPoints)));
++			return ComResult.Ok;
++		}
++
++		int INativeConnectionPointContainer.FindConnectionPoint (IntPtr iid, IntPtr result)
++		{
++			if (iid == IntPtr.Zero || result == IntPtr.Zero)
++				return ComResult.Pointer;
++
++			Guid wanted = (Guid) Marshal.PtrToStructure (iid, typeof (Guid));
++
++			Marshal.WriteIntPtr (result, IntPtr.Zero);
++			foreach (ConnectionPoint point in points) {
++				if (point.Source.GUID == wanted) {
++					Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (point, typeof (INativeConnectionPoint)));
++					return ComResult.Ok;
++				}
++			}
++			return ComResult.NoConnection;
++		}
++	}
++
++	internal sealed class ConnectionPointEnumerator : INativeEnumConnectionPoints
++	{
++		readonly ConnectionPoint [] points;
++		int position;
++
++		internal ConnectionPointEnumerator (ConnectionPoint [] points, int position)
++		{
++			this.points = points;
++			this.position = position;
++		}
++
++		int INativeEnumConnectionPoints.Next (int count, IntPtr items, IntPtr fetched)
++		{
++			int done = 0;
++
++			if (items == IntPtr.Zero)
++				return ComResult.Pointer;
++			if (count < 0)
++				return ComResult.InvalidArgument;
++			for (; done < count && position < points.Length; done++, position++)
++				Marshal.WriteIntPtr (items, done * IntPtr.Size, Marshal.GetComInterfaceForObject (points [position], typeof (INativeConnectionPoint)));
++			if (fetched != IntPtr.Zero)
++				Marshal.WriteInt32 (fetched, done);
++			return done == count ? ComResult.Ok : ComResult.False;
++		}
++
++		int INativeEnumConnectionPoints.Skip (int count)
++		{
++			if (count < 0)
++				return ComResult.InvalidArgument;
++			if (count > points.Length - position) {
++				position = points.Length;
++				return ComResult.False;
++			}
++			position += count;
++			return ComResult.Ok;
++		}
++
++		int INativeEnumConnectionPoints.Reset ()
++		{
++			position = 0;
++			return ComResult.Ok;
++		}
++
++		int INativeEnumConnectionPoints.Clone (IntPtr result)
++		{
++			if (result == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (new ConnectionPointEnumerator (points, position), typeof (INativeEnumConnectionPoints)));
++			return ComResult.Ok;
++		}
++	}
++
++	internal sealed class ConnectionEnumerator : INativeEnumConnections
++	{
++		readonly Connection [] connections;
++		int position;
++
++		internal ConnectionEnumerator (Connection [] connections, int position)
++		{
++			this.connections = connections;
++			this.position = position;
++		}
++
++		int INativeEnumConnections.Next (int count, IntPtr items, IntPtr fetched)
++		{
++			int done = 0;
++
++			if (items == IntPtr.Zero)
++				return ComResult.Pointer;
++			if (count < 0)
++				return ComResult.InvalidArgument;
++			for (; done < count && position < connections.Length; position++) {
++				IntPtr sink = connections [position].AcquireSink ();
++
++				if (sink == IntPtr.Zero)
++					continue;
++				Marshal.WriteIntPtr (items, done * 2 * IntPtr.Size, sink);
++				Marshal.WriteInt32 (items, (done * 2 + 1) * IntPtr.Size, connections [position].Cookie);
++				done++;
++			}
++			if (fetched != IntPtr.Zero)
++				Marshal.WriteInt32 (fetched, done);
++			return done == count ? ComResult.Ok : ComResult.False;
++		}
++
++		int INativeEnumConnections.Skip (int count)
++		{
++			if (count < 0)
++				return ComResult.InvalidArgument;
++			if (count > connections.Length - position) {
++				position = connections.Length;
++				return ComResult.False;
++			}
++			position += count;
++			return ComResult.Ok;
++		}
++
++		int INativeEnumConnections.Reset ()
++		{
++			position = 0;
++			return ComResult.Ok;
++		}
++
++		int INativeEnumConnections.Clone (IntPtr result)
++		{
++			if (result == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (new ConnectionEnumerator (connections, position), typeof (INativeEnumConnections)));
++			return ComResult.Ok;
++		}
++	}
++
++	internal sealed class ConnectionPoint : INativeConnectionPoint
++	{
++		internal readonly Type Source;
++		internal readonly object Owner;
++
++		readonly ConnectionPointContainer container;
++		readonly List<Connection> connections = new List<Connection> ();
++		int last_cookie;
++
++		internal ConnectionPoint (ConnectionPointContainer container, object owner, Type source)
++		{
++			this.container = container;
++			Owner = owner;
++			Source = source;
++		}
++
++		int INativeConnectionPoint.GetConnectionInterface (IntPtr iid)
++		{
++			if (iid == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.StructureToPtr (Source.GUID, iid, false);
++			return ComResult.Ok;
++		}
++
++		int INativeConnectionPoint.GetConnectionPointContainer (IntPtr result)
++		{
++			if (result == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (container, typeof (INativeConnectionPointContainer), CustomQueryInterfaceMode.Ignore));
++			return ComResult.Ok;
++		}
++
++		int INativeConnectionPoint.Advise (IntPtr sink, IntPtr cookie)
++		{
++			IntPtr dispatch;
++			Guid iid = Source.GUID;
++
++			if (sink == IntPtr.Zero || cookie == IntPtr.Zero)
++				return ComResult.Pointer;
++			Marshal.WriteInt32 (cookie, 0);
++
++			/* TODO: sinks of source interfaces derived from IUnknown only */
++			var kind = (InterfaceTypeAttribute) Attribute.GetCustomAttribute (Source, typeof (InterfaceTypeAttribute), false);
++			if (kind != null && kind.Value == ComInterfaceType.InterfaceIsIUnknown)
++				return ComResult.CannotConnect;
++
++			if (Marshal.QueryInterface (sink, ref iid, out dispatch) < 0)
++				return ComResult.CannotConnect;
++
++			Connection connection;
++
++			lock (connections) {
++				connection = new Connection (this, dispatch, ++last_cookie);
++				connections.Add (connection);
++			}
++			connection.Attach ();
++			Marshal.WriteInt32 (cookie, connection.Cookie);
++			return ComResult.Ok;
++		}
++
++		int INativeConnectionPoint.Unadvise (int cookie)
++		{
++			Connection connection;
++
++			lock (connections) {
++				int index = connections.FindIndex (item => item.Cookie == cookie);
++
++				if (index < 0)
++					return ComResult.NoConnection;
++				connection = connections [index];
++				connections.RemoveAt (index);
++			}
++			connection.Detach ();
++			return ComResult.Ok;
++		}
++
++		int INativeConnectionPoint.EnumConnections (IntPtr result)
++		{
++			if (result == IntPtr.Zero)
++				return ComResult.Pointer;
++
++			Connection [] snapshot;
++
++			lock (connections)
++				snapshot = connections.ToArray ();
++			Marshal.WriteIntPtr (result, Marshal.GetComInterfaceForObject (new ConnectionEnumerator (snapshot, 0), typeof (INativeEnumConnections)));
++			return ComResult.Ok;
++		}
++	}
++
++	internal sealed class Connection
++	{
++		[ComImport]
++		[Guid ("00000146-0000-0000-C000-000000000046")]
++		[InterfaceType (ComInterfaceType.InterfaceIsIUnknown)]
++		interface IGlobalInterfaceTable
++		{
++			[PreserveSig]
++			int RegisterInterfaceInGlobal (IntPtr unknown, ref Guid iid, out int cookie);
++			[PreserveSig]
++			int RevokeInterfaceFromGlobal (int cookie);
++			[PreserveSig]
++			int GetInterfaceFromGlobal (int cookie, ref Guid iid, out IntPtr result);
++		}
++
++		[DllImport ("ole32.dll")]
++		static extern int CoCreateInstance (ref Guid clsid, IntPtr outer, int context, ref Guid iid, out IntPtr result);
++
++		internal readonly int Cookie;
++
++		readonly ConnectionPoint point;
++		readonly Guid iid;
++		readonly int thread = Thread.CurrentThread.ManagedThreadId;
++		readonly List<KeyValuePair<EventInfo, Delegate>> handlers = new List<KeyValuePair<EventInfo, Delegate>> ();
++		IntPtr sink;
++		int uses = 1;
++		int global_cookie;
++
++		internal Connection (ConnectionPoint point, IntPtr sink, int cookie)
++		{
++			this.point = point;
++			this.sink = sink;
++			Cookie = cookie;
++			iid = point.Source.GUID;
++
++			IGlobalInterfaceTable table = GetTable ();
++
++			if (table == null || table.RegisterInterfaceInGlobal (sink, ref iid, out global_cookie) < 0)
++				global_cookie = 0;
++		}
++
++		static IGlobalInterfaceTable GetTable ()
++		{
++			Guid clsid = new Guid ("00000323-0000-0000-C000-000000000046");
++			Guid table_iid = typeof (IGlobalInterfaceTable).GUID;
++			IntPtr table;
++
++			if (CoCreateInstance (ref clsid, IntPtr.Zero, 1, ref table_iid, out table) < 0)
++				return null;
++			try {
++				return (IGlobalInterfaceTable) Marshal.GetObjectForIUnknown (table);
++			} finally {
++				Marshal.Release (table);
++			}
++		}
++
++		internal void Attach ()
++		{
++			var interfaces = new List<Type> (point.Source.GetInterfaces ());
++
++			interfaces.Add (point.Source);
++			foreach (Type type in interfaces) {
++				MethodInfo [] methods = type.GetMethods ();
++
++				for (int i = 0; i < methods.Length; i++) {
++					EventInfo target = point.Owner.GetType ().GetEvent (methods [i].Name, BindingFlags.Instance | BindingFlags.Public);
++
++					if (target == null)
++						continue;
++
++					var attribute = (DispIdAttribute) Attribute.GetCustomAttribute (methods [i], typeof (DispIdAttribute), false);
++					int id = attribute != null ? attribute.Value : 0x60020000 + i;
++					Delegate handler = EventForwarder.Create (this, id, target.EventHandlerType);
++
++					target.AddEventHandler (point.Owner, handler);
++					handlers.Add (new KeyValuePair<EventInfo, Delegate> (target, handler));
++				}
++			}
++		}
++
++		internal void Detach ()
++		{
++			foreach (KeyValuePair<EventInfo, Delegate> pair in handlers)
++				pair.Key.RemoveEventHandler (point.Owner, pair.Value);
++			handlers.Clear ();
++			if (global_cookie != 0) {
++				IGlobalInterfaceTable table = GetTable ();
++
++				if (table != null)
++					table.RevokeInterfaceFromGlobal (global_cookie);
++			}
++			ReleaseUse ();
++		}
++
++		bool AddUse ()
++		{
++			for (int current = Volatile.Read (ref uses); current != 0; current = Volatile.Read (ref uses)) {
++				if (Interlocked.CompareExchange (ref uses, current + 1, current) == current)
++					return true;
++			}
++			return false;
++		}
++
++		void ReleaseUse ()
++		{
++			if (Interlocked.Decrement (ref uses) == 0)
++				Marshal.Release (sink);
++		}
++
++		internal IntPtr AcquireSink ()
++		{
++			if (!AddUse ())
++				return IntPtr.Zero;
++			try {
++				if (global_cookie != 0 && Thread.CurrentThread.ManagedThreadId != thread) {
++					Guid wanted = iid;
++					IGlobalInterfaceTable table = GetTable ();
++					IntPtr proxy;
++
++					if (table == null)
++						return IntPtr.Zero;
++					Marshal.ThrowExceptionForHR (table.GetInterfaceFromGlobal (global_cookie, ref wanted, out proxy));
++					return proxy;
++				}
++				Marshal.AddRef (sink);
++				return sink;
++			} finally {
++				ReleaseUse ();
++			}
++		}
++	}
++
++	internal sealed class EventForwarder
++	{
++		[StructLayout (LayoutKind.Sequential)]
++		struct ExceptionInfo
++		{
++			public short Code;
++			public short Reserved;
++			public IntPtr Source;
++			public IntPtr Description;
++			public IntPtr HelpFile;
++			public int HelpContext;
++			public IntPtr ReservedPointer;
++			public IntPtr DeferredFillIn;
++			public int Result;
++		}
++
++		[UnmanagedFunctionPointer (CallingConvention.StdCall)]
++		delegate int InvokeMethod (IntPtr dispatch, int id, ref Guid iid, int lcid, short flags, IntPtr parameters, IntPtr result, ref ExceptionInfo exception, out int argument);
++
++		[DllImport ("oleaut32.dll")]
++		static extern int VariantClear (IntPtr variant);
++
++		const int InvokeSlot = 6;
++		const int ValueOffset = 8;
++		static readonly int VariantSize = 8 + 2 * IntPtr.Size;
++
++		readonly Connection connection;
++		readonly int id;
++		readonly Type [] types;
++
++		EventForwarder (Connection connection, int id, Type [] types)
++		{
++			this.connection = connection;
++			this.id = id;
++			this.types = types;
++		}
++
++		internal static Delegate Create (Connection connection, int id, Type handler)
++		{
++			MethodInfo invoke = handler.GetMethod ("Invoke");
++			ParameterInfo [] parameters = invoke.GetParameters ();
++			var types = new Type [parameters.Length];
++			var signature = new Type [parameters.Length + 1];
++
++			signature [0] = typeof (EventForwarder);
++			for (int i = 0; i < types.Length; i++)
++				signature [i + 1] = types [i] = parameters [i].ParameterType;
++
++			var method = new DynamicMethod ("ForwardEvent", invoke.ReturnType, signature, typeof (EventForwarder).Module, true);
++			ILGenerator il = method.GetILGenerator ();
++			LocalBuilder values = il.DeclareLocal (typeof (object []));
++
++			il.Emit (OpCodes.Ldc_I4, types.Length);
++			il.Emit (OpCodes.Newarr, typeof (object));
++			il.Emit (OpCodes.Stloc, values);
++			for (int i = 0; i < types.Length; i++) {
++				Type type = types [i].IsByRef ? types [i].GetElementType () : types [i];
++
++				il.Emit (OpCodes.Ldloc, values);
++				il.Emit (OpCodes.Ldc_I4, i);
++				il.Emit (OpCodes.Ldarg, (short) (i + 1));
++				if (types [i].IsByRef)
++					il.Emit (OpCodes.Ldobj, type);
++				il.Emit (OpCodes.Box, type);
++				il.Emit (OpCodes.Stelem_Ref);
++			}
++			il.Emit (OpCodes.Ldarg_0);
++			il.Emit (OpCodes.Ldloc, values);
++			il.Emit (OpCodes.Ldtoken, invoke.ReturnType);
++			il.Emit (OpCodes.Call, typeof (Type).GetMethod ("GetTypeFromHandle"));
++			il.Emit (OpCodes.Call, typeof (EventForwarder).GetMethod ("Forward", BindingFlags.Instance | BindingFlags.NonPublic));
++			if (invoke.ReturnType == typeof (void))
++				il.Emit (OpCodes.Pop);
++			else
++				il.Emit (OpCodes.Unbox_Any, invoke.ReturnType);
++			for (int i = 0; i < types.Length; i++) {
++				if (!types [i].IsByRef)
++					continue;
++
++				Type type = types [i].GetElementType ();
++
++				il.Emit (OpCodes.Ldarg, (short) (i + 1));
++				il.Emit (OpCodes.Ldloc, values);
++				il.Emit (OpCodes.Ldc_I4, i);
++				il.Emit (OpCodes.Ldelem_Ref);
++				il.Emit (OpCodes.Unbox_Any, type);
++				il.Emit (OpCodes.Stobj, type);
++			}
++			il.Emit (OpCodes.Ret);
++			return method.CreateDelegate (handler, new EventForwarder (connection, id, types));
++		}
++
++		static void Clear (IntPtr memory, int size)
++		{
++			for (int i = 0; i < size; i++)
++				Marshal.WriteByte (memory, i, 0);
++		}
++
++		static void Store (object value, Type type, IntPtr variant)
++		{
++			if (value != null)
++				Marshal.GetNativeVariantForObject (value, variant);
++			else if (type == typeof (string))
++				Marshal.WriteInt16 (variant, (short) VarEnum.VT_BSTR);
++			else if (type != typeof (object))
++				Marshal.WriteInt16 (variant, (short) VarEnum.VT_DISPATCH);
++		}
++
++		static object Load (IntPtr variant, Type type)
++		{
++			object value = Marshal.GetObjectForNativeVariant (variant);
++
++			if (value == null)
++				return type.IsValueType ? Activator.CreateInstance (type) : null;
++			if (type.IsEnum)
++				return Enum.ToObject (type, value);
++			if (type.IsPrimitive && value.GetType () != type)
++				return Convert.ChangeType (value, type);
++			return value;
++		}
++
++		static string TakeString (IntPtr text)
++		{
++			if (text == IntPtr.Zero)
++				return null;
++
++			string value = Marshal.PtrToStringBSTR (text);
++
++			Marshal.FreeBSTR (text);
++			return value;
++		}
++
++		object Forward (object [] values, Type result_type)
++		{
++			IntPtr dispatch = connection.AcquireSink ();
++
++			if (dispatch == IntPtr.Zero)
++				return result_type.IsValueType && result_type != typeof (void) ? Activator.CreateInstance (result_type) : null;
++
++			int count = values.Length;
++			int size = (2 * count + 1) * VariantSize + 2 * IntPtr.Size + 8;
++			IntPtr memory = Marshal.AllocCoTaskMem (size);
++
++			Clear (memory, size);
++
++			IntPtr holders = memory + count * VariantSize;
++			IntPtr result = holders + count * VariantSize;
++			IntPtr parameters = result + VariantSize;
++
++			try {
++				for (int i = 0; i < count; i++) {
++					IntPtr argument = memory + (count - 1 - i) * VariantSize;
++
++					if (!types [i].IsByRef) {
++						Store (values [i], types [i], argument);
++						continue;
++					}
++
++					IntPtr holder = holders + i * VariantSize;
++					Type type = types [i].GetElementType ();
++
++					Store (values [i], type, holder);
++
++					short kind = type == typeof (object) ? (short) VarEnum.VT_VARIANT : Marshal.ReadInt16 (holder);
++					bool whole = kind == (short) VarEnum.VT_VARIANT || kind == (short) VarEnum.VT_DECIMAL;
++
++					Marshal.WriteInt16 (argument, (short) (kind | (short) VarEnum.VT_BYREF));
++					Marshal.WriteIntPtr (argument, ValueOffset, whole ? holder : holder + ValueOffset);
++				}
++
++				Marshal.WriteIntPtr (parameters, memory);
++				Marshal.WriteInt32 (parameters, 2 * IntPtr.Size, count);
++
++				IntPtr table = Marshal.ReadIntPtr (dispatch);
++				var invoke = (InvokeMethod) Marshal.GetDelegateForFunctionPointer (Marshal.ReadIntPtr (table, InvokeSlot * IntPtr.Size), typeof (InvokeMethod));
++				var exception = new ExceptionInfo ();
++				Guid none = Guid.Empty;
++				int wrong;
++				int hr = invoke (dispatch, id, ref none, 0, 1, parameters, result_type == typeof (void) ? IntPtr.Zero : result, ref exception, out wrong);
++
++				if (hr == ComResult.Exception) {
++					TakeString (exception.Source);
++					TakeString (exception.HelpFile);
++
++					string description = TakeString (exception.Description);
++					int code = exception.Result != 0 ? exception.Result : hr;
++
++					if (description != null)
++						throw new COMException (description, code);
++					hr = code;
++				}
++				if (hr < 0)
++					Marshal.ThrowExceptionForHR (hr);
++
++				for (int i = 0; i < count; i++) {
++					if (types [i].IsByRef)
++						values [i] = Load (holders + i * VariantSize, types [i].GetElementType ());
++				}
++				return result_type == typeof (void) ? null : Load (result, result_type);
++			} finally {
++				for (int i = 0; i < 2 * count + 1; i++)
++					VariantClear (memory + i * VariantSize);
++				Marshal.FreeCoTaskMem (memory);
++				Marshal.Release (dispatch);
++			}
++		}
++	}
++}
++#endif
+--- a/mcs/class/corlib/System.Runtime.InteropServices/Marshal.cs
++++ b/mcs/class/corlib/System.Runtime.InteropServices/Marshal.cs
+@@ -771,15 +771,68 @@
+ 		}
+ 
+ 
++		static System.Runtime.InteropServices.ComTypes.TYPELIBATTR GetTypeLibAttr (ITypeLib typelib)
++		{
++			if (typelib == null)
++				throw new ArgumentNullException ("typelib");
++
++			IntPtr attr;
++			typelib.GetLibAttr (out attr);
++			try {
++				return (System.Runtime.InteropServices.ComTypes.TYPELIBATTR) PtrToStructure (attr, typeof (System.Runtime.InteropServices.ComTypes.TYPELIBATTR));
++			} finally {
++				typelib.ReleaseTLibAttr (attr);
++			}
++		}
++
+ 		public static Guid GetTypeLibGuid (ITypeLib typelib)
+ 		{
+-			throw new NotImplementedException ();
++			return GetTypeLibAttr (typelib).guid;
+ 		}
+ 
+ 
+ 		public static Guid GetTypeLibGuidForAssembly (Assembly asm)
+ 		{
+-			throw new NotImplementedException ();
++			if (asm == null)
++				throw new ArgumentNullException ("asm");
++
++			object[] attrs = asm.GetCustomAttributes (typeof (GuidAttribute), false);
++			if (attrs.Length != 0)
++				return new Guid (((GuidAttribute) attrs [0]).Value);
++
++			AssemblyName name = asm.GetName ();
++			Version version = name.Version;
++			byte[] key = name.GetPublicKey ();
++			attrs = asm.GetCustomAttributes (typeof (ComCompatibleVersionAttribute), false);
++			if (attrs.Length != 0) {
++				var compatible = (ComCompatibleVersionAttribute) attrs [0];
++				version = new Version (compatible.MajorVersion, compatible.MinorVersion, compatible.BuildNumber, compatible.RevisionNumber);
++			}
++
++			var data = new List<byte> (new Guid ("69f9cbc9-da05-11d1-9408-0000f8083460").ToByteArray ());
++			data.Reverse (0, 4);
++			data.Reverse (4, 2);
++			data.Reverse (6, 2);
++			data.AddRange (Encoding.Unicode.GetBytes (name.Name.ToLowerInvariant ().Replace ('.', '_').Replace (' ', '_')));
++			data.AddRange (Encoding.ASCII.GetBytes ("TypeLib"));
++			foreach (int part in new int[] { version.Major, version.Major, version.Build, version.Revision })
++				data.AddRange (BitConverter.GetBytes ((ushort) part));
++			if (version.Minor != 0)
++				data.AddRange (BitConverter.GetBytes ((ushort) version.Minor));
++			if (key != null)
++				data.AddRange (key);
++			if ((data.Count & 1) != 0)
++				data.Add (0);
++
++			byte[] hash;
++			using (var md5 = System.Security.Cryptography.MD5.Create ())
++				hash = md5.ComputeHash (data.ToArray ());
++			hash [6] = (byte) ((hash [6] & 0x0f) | 0x30);
++			hash [8] = (byte) ((hash [8] & 0x3f) | 0x80);
++			Array.Reverse (hash, 0, 4);
++			Array.Reverse (hash, 4, 2);
++			Array.Reverse (hash, 6, 2);
++			return new Guid (hash);
+ 		}
+ 
+ 		[Obsolete]
+@@ -792,7 +845,7 @@
+ 
+ 		public static int GetTypeLibLcid (ITypeLib typelib)
+ 		{
+-			throw new NotImplementedException ();
++			return GetTypeLibAttr (typelib).lcid;
+ 		}
+ 
+ 		[Obsolete]
+@@ -805,13 +858,31 @@
+ 
+ 		public static string GetTypeLibName (ITypeLib typelib)
+ 		{
+-			throw new NotImplementedException ();
++			if (typelib == null)
++				throw new ArgumentNullException ("typelib");
++
++			string name, doc, file;
++			int context;
++			typelib.GetDocumentation (-1, out name, out doc, out context, out file);
++			return name;
+ 		}
+ 
+ 
+ 		public static void GetTypeLibVersionForAssembly (Assembly inputAssembly, out int majorVersion, out int minorVersion)
+ 		{
+-			throw new NotImplementedException ();
++			if (inputAssembly == null)
++				throw new ArgumentNullException ("inputAssembly");
++
++			object[] attrs = inputAssembly.GetCustomAttributes (typeof (TypeLibVersionAttribute), false);
++			if (attrs.Length != 0) {
++				majorVersion = ((TypeLibVersionAttribute) attrs [0]).MajorVersion;
++				minorVersion = ((TypeLibVersionAttribute) attrs [0]).MinorVersion;
++				return;
++			}
++
++			Version version = inputAssembly.GetName ().Version;
++			majorVersion = version.Major == 0 && version.Minor == 0 ? 1 : version.Major;
++			minorVersion = version.Minor;
+ 		}
+ 
+ 
+@@ -2141,7 +2212,8 @@
+ 			Type t = parm.ParameterType.UnderlyingSystemType;
+ 			if (t.IsByRef)
+ 				t = t.GetElementType();
+-			if (t.IsEnum)
++			bool isEnum = t.IsEnum;
++			if (isEnum)
+ 				t = Enum.GetUnderlyingType(t);
+ 			if (vt == ((short)VarEnum.VT_VARIANT | (short)VarEnum.VT_BYREF))
+ 			{
+@@ -2207,6 +2279,15 @@
+ 			{
+ 				if (t == typeof (HandleRef))
+ 					throw new ArgumentException();  // what to do here???
++				if (t == typeof (IntPtr) || t == typeof (UIntPtr))
++					throw new InvalidCastException();
++				if (Variant.IsColor(t))
++				{
++					if (vt != (short)VarEnum.VT_I4 && vt != (short)VarEnum.VT_UI4)
++						throw new ArgumentException();
++					int color = vtbyref ? *((int*)varg->pdispVal) : varg->lVal;
++					return Variant.GetColorTranslator(t, "FromOle").Invoke(null, new object[] { color });
++				}
+ 				if (vt == (short)VarEnum.VT_RECORD)
+ 				{
+ 					if (varg->bRecord.pvRecord == IntPtr.Zero || !RecordCheckGuidInternal(varg->bRecord.pRecInfo, t))
+@@ -2218,6 +2299,15 @@
+ 			if (vt == (short)VarEnum.VT_RECORD || (vt & (short)VarEnum.VT_ARRAY) != 0)
+ 				throw new ArgumentException();
+ 			arg = GetObjectForNativeVariant((IntPtr)varg);
++			if (isEnum && arg is string)
++				throw new InvalidCastException();
++			if (t == typeof (char))
++				return arg is bool ? ((bool)arg ? '\uffff' : '\0') : (char)Convert.ToUInt16(arg);
++			if (t == typeof (bool) && arg is string)
++			{
++				bool value;
++				return Boolean.TryParse((string)arg, out value) ? value : Convert.ToDouble(arg) != 0;
++			}
+ 			if (!t.IsInstanceOfType(arg))
+ 				arg = Convert.ChangeType(arg, t);
+ 			return arg;
+@@ -2356,6 +2446,25 @@
+ 			}
+ 		}
+ 
++		unsafe private static bool IsMissingArgument(Variant* varg)
++		{
++			return varg == null || (varg->vt == (short)VarEnum.VT_ERROR && varg->lVal == unchecked ((int)0x80020004));  // DISP_E_PARAMNOTFOUND
++		}
++
++		unsafe private static void SetEmptyResultType(Type t, Variant* result)
++		{
++			if (t.IsArray)
++			{
++				Variant v = default(Variant);
++				v.SetValue(Array.CreateInstance(t.GetElementType(), new int[t.GetArrayRank()]));
++				short vt = v.vt;
++				v.Clear();
++				result->vt = vt;
++			}
++			else if (t.IsClass && t != typeof (object) && IsTypeMarshalledAsInterfaceInternal(t))
++				result->vt = (short)VarEnum.VT_DISPATCH;
++		}
++
+ 		unsafe internal static int CCWInvokeInternal(MethodInfo m, object obj, Variant** argmap, IntPtr result)
+ 		{
+ 			ParameterInfo[] parms = m.GetParameters();
+@@ -2367,6 +2476,28 @@
+ 				foreach (ParameterInfo parm in parms)
+ 				{
+ 					int argpos = parm.Position;
++					if (argpos == parms.Length - 1 && parm.ParameterType == typeof (object[]) &&
++					    parm.IsDefined(typeof (ParamArrayAttribute), false) &&
++					    (argmap[argpos] == null || (argmap[argpos]->vt & (short)VarEnum.VT_ARRAY) == 0))
++					{
++						var rest = new List<object>();
++						for (Variant** next = argmap + argpos; *next != null; next++)
++							rest.Add(GetObjectForNativeVariant((IntPtr)(*next)));
++						args[argpos] = rest.ToArray();
++						continue;
++					}
++					if (IsMissingArgument(argmap[argpos]))
++					{
++						if (parm.HasDefaultValue)
++							args[argpos] = parm.DefaultValue;
++						else if (!parm.IsOptional)
++							return unchecked ((int)0x80070057);  // E_INVALIDARG
++						else if (parm.ParameterType == typeof (object))
++							args[argpos] = Missing.Value;
++						else
++							return unchecked ((int)0x80020005);  // DISP_E_TYPEMISMATCH
++						continue;
++					}
+ 					args[argpos] = ConvertInputArgument(parm, argmap[argpos], out asVariant[argpos]);
+ 				}
+ 
+@@ -2412,6 +2543,8 @@
+ 						res = GetWrapperArray((Array)res, vt);
+ 					}
+ 					GetNativeVariantForObject(res, result);
++					if (res is null)
++						SetEmptyResultType(m.ReturnType, (Variant*)result);
+ 				}
+ 
+ 			process_output_args:
+@@ -2423,7 +2556,7 @@
+ 					Variant* varg = argmap[argpos];
+ 
+ 					// if either isn't byref, there's nothing to do
+-					if ((!t.IsByRef && !t.IsByRefLike) || (varg->vt & (short)VarEnum.VT_BYREF) == 0)
++					if ((!t.IsByRef && !t.IsByRefLike) || varg == null || (varg->vt & (short)VarEnum.VT_BYREF) == 0)
+ 						continue;
+ 					try
+ 					{
+@@ -2444,6 +2577,8 @@
+ 				}
+ 				else if (e is OverflowException)
+ 					return unchecked ((int)0x8002000A);  // DISP_E_OVERFLOW
++				else if (e is InvalidCastException)
++					return unchecked ((int)0x80004002);  // E_NOINTERFACE
+ 				return unchecked ((int)0x80070057);  // E_INVALIDARG
+ 			}
+ 
+--- a/mcs/class/corlib/System/Variant.cs
++++ b/mcs/class/corlib/System/Variant.cs
+@@ -112,6 +112,15 @@
+ 
+ 		public static void SetValueAt(object obj, int vt, IntPtr addr)
+ 		{
++			if (obj == null)
++			{
++				if ((VarEnum)vt == VarEnum.VT_VARIANT)
++					*((Variant*)addr) = default(Variant);
++				else
++					*((IntPtr*)addr) = IntPtr.Zero;
++				return;
++			}
++
+ 			Type t = obj.GetType();
+ 			switch ((VarEnum)vt)
+ 			{
+@@ -213,6 +222,16 @@
+ 			}
+ 		}
+ 
++		internal static bool IsColor(Type t)
++		{
++			return t.IsValueType && t.FullName == "System.Drawing.Color" && t.Assembly.GetName().Name == "System.Drawing";
++		}
++
++		internal static MethodInfo GetColorTranslator(Type color, string method)
++		{
++			return color.Assembly.GetType("System.Drawing.ColorTranslator", true).GetMethod(method, BindingFlags.Public | BindingFlags.Static);
++		}
++
+ 		public void SetValue(object obj) {
+ 			vt = (short)VarEnum.VT_EMPTY;
+ 			if (obj == null)
+@@ -240,7 +259,7 @@
+ 			else if (t == typeof(ushort) || t == typeof(char))
+ 			{
+ 				vt = (short)VarEnum.VT_UI2;
+-				uiVal = (ushort)obj;
++				uiVal = obj is char ? (char)obj : (ushort)obj;
+ 			}
+ 			else if (t == typeof(int))
+ 			{
+@@ -311,6 +330,30 @@
+ 				vt = (short)VarEnum.VT_ERROR;
+ 				lVal = ((ErrorWrapper)obj).ErrorCode;
+ 			}
++			else if (t == typeof (IntPtr))
++			{
++				vt = (short)VarEnum.VT_INT;
++				intVal = unchecked ((int)((IntPtr)obj).ToInt64());
++			}
++			else if (t == typeof (UIntPtr))
++			{
++				vt = (short)VarEnum.VT_UINT;
++				uintVal = unchecked ((uint)((UIntPtr)obj).ToUInt64());
++			}
++			else if (t == typeof (DBNull))
++			{
++				vt = (short)VarEnum.VT_NULL;
++			}
++			else if (t == typeof (Missing))
++			{
++				vt = (short)VarEnum.VT_ERROR;
++				lVal = unchecked ((int)0x80020004);  // DISP_E_PARAMNOTFOUND
++			}
++			else if (IsColor(t))
++			{
++				vt = (short)VarEnum.VT_UI4;
++				ulVal = unchecked ((uint)(int)GetColorTranslator(t, "ToOle").Invoke(null, new object[] { obj }));
++			}
+ #if FEATURE_COMINTEROP
+ 			else if (t == typeof (UnknownWrapper))
+ 			{
+@@ -330,7 +373,7 @@
+ 				vt = (short)(tmp | (int)VarEnum.VT_ARRAY);
+ 			}
+ #if !DISABLE_COM
+-			else if (t.IsValueType && t != typeof (IntPtr) && t != typeof (UIntPtr))
++			else if (t.IsValueType)
+ 			{
+ 				IntPtr info = GetRecordInfoInternal (t);
+ 				if (info == IntPtr.Zero)

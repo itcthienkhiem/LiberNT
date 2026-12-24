@@ -1263,6 +1263,7 @@ typedef struct tagITypeInfoImpl
 #ifdef __LIBERNT__
     struct tagITypeInfoImpl *dual_view;
     struct tagITypeInfoImpl *dual_parent;
+    WORD packing;
 #endif
 
     TLBGuid *guid;
@@ -2373,7 +2374,7 @@ static HRESULT TLB_size_instance(ITypeInfoImpl *info, SYSKIND sys,
     }
 
 #ifdef __LIBERNT__
-    if (tdesc->vt != VT_USERDEFINED) alignment = sub < 4 ? sub : 4;
+    if (tdesc->vt != VT_USERDEFINED) alignment = sub < 8 ? sub : 8;
     if (empty)
         sub = 0;
     else
@@ -9450,11 +9451,38 @@ static HRESULT ITypeInfoImpl_GetInternalDispatchFuncDesc( ITypeInfo *iface,
     return S_OK;
 }
 
+#ifdef __LIBERNT__
+static BOOL ITypeInfoImpl_HasInheritedFuncs( ITypeInfoImpl *This )
+{
+    ITypeInfo *base;
+    TYPEATTR *attr;
+    BOOL ret = TRUE;
+
+    if ((This->typeattr.wTypeFlags & TYPEFLAG_FDUAL) || !This->impltypes)
+        return TRUE;
+
+    if (FAILED(ITypeInfo2_GetRefTypeInfo(&This->ITypeInfo2_iface, This->impltypes[0].hRef, &base)))
+        return TRUE;
+    if (SUCCEEDED(ITypeInfo_GetTypeAttr(base, &attr)))
+    {
+        ret = !IsEqualGUID(&attr->guid, &IID_IDispatch);
+        ITypeInfo_ReleaseTypeAttr(base, attr);
+    }
+    ITypeInfo_Release(base);
+    return ret;
+}
+#endif
+
 static HRESULT ITypeInfoImpl_GetInternalFuncDesc( ITypeInfo *iface, UINT index, const TLBFuncDesc **func_desc, UINT *hrefoffset )
 {
     ITypeInfoImpl *This = impl_from_ITypeInfo(iface);
 
+#ifdef __LIBERNT__
+    *hrefoffset = 0;
+    if (This->typeattr.typekind == TKIND_DISPATCH && ITypeInfoImpl_HasInheritedFuncs(This))
+#else
     if (This->typeattr.typekind == TKIND_DISPATCH)
+#endif
         return ITypeInfoImpl_GetInternalDispatchFuncDesc(iface, index, func_desc, NULL, hrefoffset);
 
     if (index >= This->typeattr.cFuncs)
@@ -12792,6 +12820,9 @@ static HRESULT WINAPI ICreateTypeLib2_fnCreateTypeInfo(ICreateTypeLib2 *iface,
     info->index = This->TypeInfoCount;
     info->typeattr.typekind = kind;
     info->typeattr.cbAlignment = 4;
+#ifdef __LIBERNT__
+    info->packing = info->typeattr.cbAlignment;
+#endif
 
     switch (info->typeattr.typekind) {
     case TKIND_ENUM:
@@ -15878,6 +15909,9 @@ static HRESULT WINAPI ICreateTypeInfo2_fnSetAlignment(ICreateTypeInfo2 *iface,
     TRACE("%p %d\n", This, alignment);
 
     This->typeattr.cbAlignment = alignment;
+#ifdef __LIBERNT__
+    This->packing = alignment;
+#endif
 
     return S_OK;
 }
@@ -16102,7 +16136,7 @@ static HRESULT WINAPI ICreateTypeInfo2_fnSetTypeDescAlias(ICreateTypeInfo2 *ifac
 #ifdef __LIBERNT__
     This->tdescAlias = alias;
     This->typeattr.cbSizeInstance = instance_size;
-    This->typeattr.cbAlignment = alignment;
+    This->typeattr.cbAlignment = This->packing ? min(alignment, This->packing) : alignment;
 #else
     This->tdescAlias = malloc(TLB_SizeTypeDesc(tdescAlias, TRUE));
     TLB_CopyTypeDesc(NULL, tdescAlias, This->tdescAlias);
@@ -16290,8 +16324,12 @@ static HRESULT WINAPI ICreateTypeInfo2_fnLayOut(ICreateTypeInfo2 *iface)
             hres = S_OK;
         } else
             return hres;
+#ifndef __LIBERNT__
     } else if (This->typeattr.typekind == TKIND_DISPATCH)
         This->typeattr.cbSizeVft = 7 * This->pTypeLib->ptr_size;
+#else
+    }
+#endif
     else
         This->typeattr.cbSizeVft = 0;
 
@@ -16299,7 +16337,11 @@ static HRESULT WINAPI ICreateTypeInfo2_fnLayOut(ICreateTypeInfo2 *iface)
     i = 0;
     while (i < This->typeattr.cFuncs) {
         if (!(func_desc->funcdesc.oVft & 0x1))
+#ifdef __LIBERNT__
+            func_desc->funcdesc.oVft = This->typeattr.typekind == TKIND_DISPATCH ? 0 : This->typeattr.cbSizeVft;
+#else
             func_desc->funcdesc.oVft = This->typeattr.cbSizeVft;
+#endif
 
         if ((func_desc->funcdesc.oVft & 0xFFFC) > user_vft)
             user_vft = func_desc->funcdesc.oVft & 0xFFFC;
@@ -16368,7 +16410,7 @@ static HRESULT WINAPI ICreateTypeInfo2_fnLayOut(ICreateTypeInfo2 *iface)
     if (This->typeattr.typekind == TKIND_RECORD || This->typeattr.typekind == TKIND_UNION)
     {
         ULONG offset = 0, size;
-        WORD align, max_align = 1, packing = This->typeattr.cbAlignment;
+        WORD align, max_align = 1, packing = This->packing;
 
         for (i = 0; i < This->typeattr.cVars; ++i)
         {

@@ -1,0 +1,15 @@
+--- a/mono/metadata/w32process.c
++++ b/mono/metadata/w32process.c
+@@ -194,8 +194,10 @@
+ 
+ 	if (mono_w32process_ver_query_value (data, lang_key, (gpointer *)&buffer, &chars) && chars > 0) {
+ 		LOGDEBUG (g_message ("%s: found %d chars of [%s]", __func__, chars, g_utf16_to_utf8 (buffer, chars, NULL, NULL, NULL)));
+-		/* chars includes trailing null */
+-		chars -= 1;
++		UINT length = 0;
++		while (length < chars && buffer [length])
++			length++;
++		chars = length;
+ 	} else {
+ 		buffer = EMPTY_STRING;
+ 		chars = 0;
