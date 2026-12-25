@@ -1,0 +1,39 @@
+--- a/mono/metadata/cominterop.c
++++ b/mono/metadata/cominterop.c
+@@ -4522,14 +4522,10 @@
+ 		if ((t->attrs & (PARAM_ATTRIBUTE_IN | PARAM_ATTRIBUTE_OUT)) == PARAM_ATTRIBUTE_OUT)
+ 			break;
+ 
+-		if (t->byref) {
+-			char *msg = g_strdup ("Byref input safearray marshaling not implemented");
+-			mono_mb_emit_exception_full (mb, "System.Runtime.InteropServices", "MarshalDirectiveException", msg);
+-			return conv_arg;
+-		}
+-
+ 		/* conv = mono_marshal_safearray_to_array (safearray, typeof(conv), elem_type, NULL); */
+ 		mono_mb_emit_ldarg (mb, argnum);
++		if (t->byref)
++			mono_mb_emit_byte (mb, CEE_LDIND_I);
+ 		mono_mb_emit_ptr (mb, mono_class_from_mono_type_internal (t));
+ 		mono_mb_emit_icon (mb, elem_type);
+ 		mono_mb_emit_ptr (mb, NULL);
+@@ -4539,9 +4535,18 @@
+ 		break;
+ 	}
+ 	case MARSHAL_ACTION_MANAGED_CONV_OUT: {
+-		if (t->attrs & PARAM_ATTRIBUTE_OUT) {
++		gboolean in_out = t->byref && (t->attrs & (PARAM_ATTRIBUTE_IN | PARAM_ATTRIBUTE_OUT)) != PARAM_ATTRIBUTE_IN &&
++			(t->attrs & (PARAM_ATTRIBUTE_IN | PARAM_ATTRIBUTE_OUT)) != PARAM_ATTRIBUTE_OUT;
++
++		if ((t->attrs & PARAM_ATTRIBUTE_OUT) || in_out) {
+ 			g_assert (t->byref);
+ 
++			if (in_out || (t->attrs & PARAM_ATTRIBUTE_IN)) {
++				mono_mb_emit_ldarg (mb, argnum);
++				mono_mb_emit_byte (mb, CEE_LDIND_I);
++				mono_mb_emit_icall (mb, mono_marshal_safearray_destroy);
++			}
++
+ 			/* *argnum = mono_marshal_safearray_from_array(conv_arg, elem_type) */
+ 			mono_mb_emit_ldarg (mb, argnum);
+ 			mono_mb_emit_ldloc (mb, conv_arg);

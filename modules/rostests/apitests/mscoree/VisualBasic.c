@@ -63,7 +63,16 @@ static const char Source[] =
     "  public string GenericHandle() { return Try(delegate { return Conversions.ToGenericParameter<IntPtr>(5); }); }\r\n"
     "  public string Toggles() { return Try(delegate {\r\n"
     "    Microsoft.VisualBasic.Devices.Keyboard keys = new Microsoft.VisualBasic.Devices.Keyboard();\r\n"
-    "    return keys.CapsLock + \" \" + keys.NumLock + \" \" + keys.ScrollLock; }); } }\r\n";
+    "    return keys.CapsLock + \" \" + keys.NumLock + \" \" + keys.ScrollLock; }); }\r\n"
+    "  [DllImport(\"kernel32\", CharSet = CharSet.Unicode, EntryPoint = \"lstrcpynW\")] static extern IntPtr CopyWide("
+    "[MarshalAs(UnmanagedType.VBByRefStr)] ref string to, string from, int count);\r\n"
+    "  [DllImport(\"kernel32\", CharSet = CharSet.Auto, EntryPoint = \"lstrcpyn\")] static extern IntPtr CopyAuto("
+    "[MarshalAs(UnmanagedType.VBByRefStr)] ref string to, string from, int count);\r\n"
+    "  static string Codes(string s) { string r = s.Length.ToString(); foreach (char c in s) r += \" \" + ((int)c).ToString(\"x\"); return r; }\r\n"
+    "  public string ByRefWide() { return Try(delegate { string s = new string(' ', 6); CopyWide(ref s, \"a\\u00e9\\u0111\", 6); return Codes(s); }); }\r\n"
+    "  public string ByRefAuto() { return Try(delegate { string s = new string(' ', 6); CopyAuto(ref s, \"a\\u00e9\\u0111\", 6); return Codes(s); }); }\r\n"
+    "  public string ByRefLong() { return Try(delegate { string s = new string(' ', 255); CopyAuto(ref s, new string('x', 200), 255);\r\n"
+    "    return s.Length + \" \" + (s == new string('x', 200) + \"\\0\" + new string(' ', 54)); }); } }\r\n";
 
 static const PCWSTR ClassNames[] = { L"Basic" };
 
@@ -93,6 +102,9 @@ static const CALL Calls[] =
     { L"GenericText", L"Int32 5" },
     { L"GenericNothing", L"Int32 0" },
     { L"GenericHandle", L"InvalidCastException" },
+    { L"ByRefWide", L"String 6 61 e9 111 0 20 20" },
+    { L"ByRefAuto", L"String 6 61 e9 111 0 20 20" },
+    { L"ByRefLong", L"String 255 True" },
 };
 
 static const struct

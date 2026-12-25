@@ -1,0 +1,108 @@
+--- a/mono/metadata/cominterop.c
++++ b/mono/metadata/cominterop.c
+@@ -39,6 +39,7 @@
+ #include "mono/utils/mono-counters.h"
+ #include "mono/utils/strenc.h"
+ #include "mono/utils/atomic.h"
++#include "mono/utils/mono-digest.h"
+ #include "mono/utils/mono-error.h"
+ #include "mono/utils/mono-error-internals.h"
+ #include <string.h>
+@@ -3616,6 +3617,87 @@
+ 	HANDLE_FUNCTION_RETURN_VAL (result);
+ }
+ 
++static gboolean
++cominterop_has_auto_dispatch_class_interface (MonoClass* klass)
++{
++	ERROR_DECL (error);
++	guint32 type = 1;
++	gboolean found = FALSE;
++
++	MonoCustomAttrInfo *cinfo = mono_custom_attrs_from_class_checked (klass, error);
++	mono_error_assert_ok (error);
++	if (cinfo) {
++		MonoClassInterfaceAttribute *attr = (MonoClassInterfaceAttribute *)
++			mono_custom_attrs_get_attr_checked (cinfo, mono_class_get_class_interface_attribute_class (), error);
++		mono_error_assert_ok (error);
++		if (attr) {
++			type = attr->intType;
++			found = TRUE;
++		}
++		if (!cinfo->cached)
++			mono_custom_attrs_free (cinfo);
++	}
++
++	if (!found) {
++		cinfo = mono_custom_attrs_from_assembly_checked (m_class_get_image (klass)->assembly, FALSE, error);
++		mono_error_assert_ok (error);
++		if (cinfo) {
++			MonoClassInterfaceAttribute *attr = (MonoClassInterfaceAttribute *)
++				mono_custom_attrs_get_attr_checked (cinfo, mono_class_get_class_interface_attribute_class (), error);
++			mono_error_assert_ok (error);
++			if (attr)
++				type = attr->intType;
++			if (!cinfo->cached)
++				mono_custom_attrs_free (cinfo);
++		}
++	}
++
++	/* TODO: AutoDual class interface IDs, which also hash the members */
++	return type == 1;
++}
++
++static gboolean
++cominterop_is_class_interface (MonoClass* klass, const guint8* riid)
++{
++	static const guint8 name_space [16] = {
++		0x69, 0xf9, 0xcb, 0xc9, 0xda, 0x05, 0x11, 0xd1, 0x94, 0x08, 0x00, 0x00, 0xf8, 0x08, 0x34, 0x60
++	};
++
++	for (; klass && klass != mono_defaults.object_class; klass = m_class_get_parent (klass)) {
++		MonoMD5Context ctx;
++		guint8 digest [16], iid [16];
++		glong length = 0;
++
++		if (mono_class_is_ginst (klass) || mono_class_is_gtd (klass) ||
++		    !cominterop_can_support_dispatch (klass) || !cominterop_has_auto_dispatch_class_interface (klass))
++			continue;
++
++		char *name = mono_type_get_name_full (m_class_get_byval_arg (klass), MONO_TYPE_NAME_FORMAT_FULL_NAME);
++		gunichar2 *wide = g_utf8_to_utf16 (name, -1, NULL, &length, NULL);
++		mono_md5_init (&ctx);
++		mono_md5_update (&ctx, name_space, sizeof (name_space));
++		mono_md5_update (&ctx, (const guchar *)wide, length * sizeof (gunichar2));
++		mono_md5_final (&ctx, digest);
++		g_free (wide);
++		g_free (name);
++
++		memcpy (iid, digest, sizeof (iid));
++		iid [0] = digest [3];
++		iid [1] = digest [2];
++		iid [2] = digest [1];
++		iid [3] = digest [0];
++		iid [4] = digest [5];
++		iid [5] = digest [4];
++		iid [6] = digest [7];
++		iid [7] = (digest [6] & 0x0f) | 0x30;
++		iid [8] = (digest [8] & 0x3f) | 0x80;
++		if (!memcmp (riid, iid, sizeof (iid)))
++			return TRUE;
++	}
++
++	return FALSE;
++}
++
+ static int STDCALL 
+ cominterop_ccw_queryinterface_impl (MonoCCWInterface* ccwe, const guint8* riid, gpointer* ppv)
+ {
+@@ -3718,6 +3800,9 @@
+ 
+ 		klass_iter = m_class_get_parent (klass_iter);
+ 	}
++	if (!itf && cominterop_is_class_interface (klass, riid))
++		itf = mono_class_get_idispatch_class ();
++
+ 	if (itf) {
+ 		*ppv = cominterop_get_ccw_checked (object, itf, error);
+ 		if (!is_ok (error)) {

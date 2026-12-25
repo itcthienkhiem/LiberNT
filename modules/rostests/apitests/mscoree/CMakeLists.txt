@@ -2,8 +2,10 @@
 list(APPEND SOURCE
     ComArray.c
     ComClass.c
+    ComClassInterface.c
     ComClassName.c
     ComConstructor.c
+    ComByRefArray.c
     ComDate.c
     ComDispatch.c
     ComEvents.c

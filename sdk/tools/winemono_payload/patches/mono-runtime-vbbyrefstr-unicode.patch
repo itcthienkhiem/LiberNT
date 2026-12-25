@@ -1,0 +1,56 @@
+--- a/mono/metadata/marshal-ilgen.c
++++ b/mono/metadata/marshal-ilgen.c
+@@ -5367,6 +5367,21 @@
+ 		mono_mb_emit_icall (mb, mono_marshal_free);
+ }
+ 
++static gboolean
++vbbyrefstr_is_unicode (MonoMethodPInvoke *piinfo)
++{
++	switch (piinfo ? piinfo->piflags & PINVOKE_ATTRIBUTE_CHAR_SET_MASK : 0) {
++	case PINVOKE_ATTRIBUTE_CHAR_SET_UNICODE:
++		return TRUE;
++#ifdef TARGET_WIN32
++	case PINVOKE_ATTRIBUTE_CHAR_SET_AUTO:
++		return TRUE;
++#endif
++	default:
++		return FALSE;
++	}
++}
++
+ static int
+ emit_marshal_string_ilgen (EmitMarshalContext *m, int argnum, MonoType *t,
+ 					 MonoMarshalSpec *spec, 
+@@ -5399,7 +5414,10 @@
+ 			char *msg = g_strdup_printf ("string marshalling conversion %d not implemented", encoding);
+ 			mono_mb_emit_exception_marshal_directive (mb, msg);
+ 		} else {
+-			mono_mb_emit_icall_id (mb, conv_to_icall (conv, NULL));
++			if (encoding == MONO_NATIVE_VBBYREFSTR && vbbyrefstr_is_unicode (m->piinfo))
++				mono_mb_emit_icall (mb, mono_marshal_string_to_utf16_copy);
++			else
++				mono_mb_emit_icall_id (mb, conv_to_icall (conv, NULL));
+ 
+ 			mono_mb_emit_stloc (mb, conv_arg);
+ 		}
+@@ -5414,6 +5432,7 @@
+ 		}
+ 
+ 		if (encoding == MONO_NATIVE_VBBYREFSTR) {
++			MonoMethodPInvoke *piinfo = m->piinfo;
+ 
+ 			if (!t->byref) {
+ 				char *msg = g_strdup ("VBByRefStr marshalling requires a ref parameter.");
+@@ -5437,7 +5456,10 @@
+ 			mono_mb_emit_ldarg (mb, argnum);
+ 			mono_mb_emit_byte (mb, CEE_LDIND_I);				
+ 			mono_mb_emit_managed_call (mb, m, NULL);
+-			mono_mb_emit_icall (mb, mono_string_new_len_wrapper);
++			if (vbbyrefstr_is_unicode (piinfo))
++				mono_mb_emit_managed_call (mb, get_method_nofail (mono_class_load_from_name (mono_defaults.corlib, "System.Runtime.InteropServices", "Marshal"), "PtrToStringUni", 2, 0), NULL);
++			else
++				mono_mb_emit_icall (mb, mono_string_new_len_wrapper);
+ 			mono_mb_emit_byte (mb, CEE_STIND_REF);
+ 		} else if (t->byref && (t->attrs & PARAM_ATTRIBUTE_OUT || !(t->attrs & PARAM_ATTRIBUTE_IN))) {
+ 			int stind_op;

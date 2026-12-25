@@ -1,0 +1,167 @@
+--- a/mono/metadata/cominterop.c
++++ b/mono/metadata/cominterop.c
+@@ -1833,6 +1833,7 @@
+ #define MONO_E_INVALIDARG              0x80070057L
+ #define MONO_E_DISP_E_MEMBERNOTFOUND   0x80020003L
+ #define MONO_E_DISP_E_PARAMNOTFOUND    0x80020004L
++#define MONO_E_DISP_E_TYPEMISMATCH ((int)0x80020005)
+ #define MONO_E_DISP_E_UNKNOWNNAME      0x80020006L
+ #define MONO_E_DISP_E_EXCEPTION        0x80020009L
+ #define MONO_E_DISP_E_BADPARAMCOUNT    0x8002000eL
+@@ -3855,6 +3856,129 @@
+ 	return result;
+ }
+ 
++#define COMINTEROP_FIELD_DISPID 0x60040000
++
++static MonoClassField*
++cominterop_find_com_field (MonoClass* klass, const char* name, gint32 index, gint32* found)
++{
++	gint32 current = 0;
++
++	for (; klass && klass != mono_defaults.object_class; klass = m_class_get_parent (klass)) {
++		gpointer iter = NULL;
++		MonoClassField *field;
++
++		while ((field = mono_class_get_fields_internal (klass, &iter))) {
++			guint32 flags = mono_field_get_flags (field);
++
++			if ((flags & FIELD_ATTRIBUTE_FIELD_ACCESS_MASK) != FIELD_ATTRIBUTE_PUBLIC ||
++			    (flags & (FIELD_ATTRIBUTE_STATIC | FIELD_ATTRIBUTE_LITERAL)))
++				continue;
++			if (name ? !g_strcasecmp (name, mono_field_get_name (field)) : current == index) {
++				if (found)
++					*found = current;
++				return field;
++			}
++			current++;
++		}
++	}
++
++	return NULL;
++}
++
++static MonoMethod*
++cominterop_get_variant_method (const char* name, int param_count)
++{
++	gpointer iter = NULL;
++	MonoMethod *method;
++
++	while ((method = mono_class_get_methods (mono_defaults.marshal_class, &iter))) {
++		if (!method->is_generic && !strcmp (method->name, name) &&
++		    mono_method_signature_internal (method)->param_count == param_count)
++			return method;
++	}
++
++	return NULL;
++}
++
++static int
++cominterop_ccw_invoke_field (MonoObject* object, gint32 dispid, guint16 flags, DISPPARAMS* params, VARIANT* result)
++{
++	MONO_REQ_GC_UNSAFE_MODE;
++	ERROR_DECL (error);
++	MonoObject *exc = NULL;
++	MonoClassField *field;
++	gboolean const setter = (flags & (DISPATCH_PROPERTYPUT | DISPATCH_PROPERTYPUTREF)) != 0;
++
++	if (dispid < COMINTEROP_FIELD_DISPID)
++		return MONO_E_DISP_E_MEMBERNOTFOUND;
++	field = cominterop_find_com_field (mono_object_class (object), NULL, dispid - COMINTEROP_FIELD_DISPID, NULL);
++	if (!field)
++		return MONO_E_DISP_E_MEMBERNOTFOUND;
++	if (params->cArgs != (setter ? 1 : 0))
++		return MONO_E_DISP_E_BADPARAMCOUNT;
++
++	if (!setter) {
++		MonoObject *value = mono_field_get_value_object_checked (mono_object_domain (object), field, object, error);
++		if (!is_ok (error)) {
++			mono_error_cleanup (error);
++			return MONO_E_FAIL;
++		}
++		if (result) {
++			MonoMethod *convert = cominterop_get_variant_method ("GetNativeVariantForObject", 2);
++			void *native = result;
++			void *args [2] = { value, &native };
++			if (!convert)
++				return MONO_E_FAIL;
++			mono_runtime_try_invoke (convert, NULL, args, &exc, error);
++		}
++	} else {
++		MonoMethod *convert = cominterop_get_variant_method ("GetObjectForNativeVariant", 1);
++		void *native = &params->rgvarg [0];
++		void *args [1] = { &native };
++		MonoObject *value;
++		MonoClass *type = mono_class_from_mono_type_internal (field->type);
++
++		if (!convert)
++			return MONO_E_FAIL;
++		value = mono_runtime_try_invoke (convert, NULL, args, &exc, error);
++		if (!exc && is_ok (error) && value && !mono_class_is_assignable_from_internal (type, mono_object_class (value))) {
++			MonoClass *converter = mono_class_load_from_name (mono_defaults.corlib, "System", "Convert");
++			MonoMethod *change = NULL;
++			gpointer iter = NULL;
++			MonoMethod *method;
++
++			while ((method = mono_class_get_methods (converter, &iter))) {
++				MonoMethodSignature *sig = mono_method_signature_internal (method);
++				if (!strcmp (method->name, "ChangeType") && sig->param_count == 2 &&
++				    !strcmp (m_class_get_name (mono_class_from_mono_type_internal (sig->params [1])), "Type")) {
++					change = method;
++					break;
++				}
++			}
++			/* TODO: enum fields, which ChangeType does not convert to */
++			MonoReflectionType *reflection = mono_type_get_object_checked (mono_object_domain (object), field->type, error);
++			if (change && is_ok (error)) {
++				void *change_args [2] = { value, reflection };
++				value = mono_runtime_try_invoke (change, NULL, change_args, &exc, error);
++			}
++		}
++		if (exc || !is_ok (error) || (!value && m_class_is_valuetype (type))) {
++			mono_error_cleanup (error);
++			return MONO_E_DISP_E_TYPEMISMATCH;
++		}
++		if (value && !mono_class_is_assignable_from_internal (type, mono_object_class (value)))
++			return MONO_E_DISP_E_TYPEMISMATCH;
++		mono_field_set_value_internal (object, field,
++			m_class_is_valuetype (type) ? mono_object_unbox_internal (value) : (void *)value);
++	}
++
++	if (exc || !is_ok (error)) {
++		mono_error_cleanup (error);
++		return MONO_E_DISP_E_TYPEMISMATCH;
++	}
++	return MONO_S_OK;
++}
++
+ static int STDCALL 
+ cominterop_ccw_get_ids_of_names_impl (MonoCCWInterface* ccwe, gpointer riid,
+ 				      gunichar2** rgszNames, guint32 cNames,
+@@ -3927,10 +4051,15 @@
+ 		}
+ 	}
+ 
++	gint32 field_index = 0;
++	gboolean const found = cominterop_find_com_field (mono_object_class (mono_gchandle_get_target_internal (ccwe->ccw->gc_handle)),
++							 req_name, 0, &field_index) != NULL;
+ 	g_free (req_name);
+ 	for (i = 0; i < cNames; i++)
+ 		rgDispId[i] = MONO_E_DISPID_UNKNOWN;
+-	return MONO_E_DISP_E_UNKNOWNNAME;
++	if (found)
++		rgDispId [0] = COMINTEROP_FIELD_DISPID + field_index;
++	return found && cNames == 1 ? MONO_S_OK : MONO_E_DISP_E_UNKNOWNNAME;
+ }
+ 
+ static int STDCALL
+@@ -4022,7 +4151,8 @@
+ 		if (dispIdMember == ccwe->methods [i].dispid && setter == (ccwe->methods [i].type == ccw_method_setter))
+ 			break;
+ 	if (i >= ccwe->methods_count)
+-		return MONO_E_DISP_E_MEMBERNOTFOUND;
++		return cominterop_ccw_invoke_field (mono_gchandle_get_target_internal (ccwe->ccw->gc_handle),
++						    dispIdMember, wFlags, pDispParams, pVarResult);
+ 
+ 	method = (ccwe->methods [i].type == ccw_method_getter) ? ccwe->methods [i].prop->get :
+ 	         (ccwe->methods [i].type == ccw_method_setter) ? ccwe->methods [i].prop->set : ccwe->methods [i].method;
