@@ -252,6 +252,7 @@ list(APPEND SOURCE
     ShortIconFile.c
     ShowWindow.c
     SwitchDesktopActivate.c
+    SystemDesktop.c
     SwitchToThisWindow.c
     SystemMenu.c
     SystemMenuDestroy.c
